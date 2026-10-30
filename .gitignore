@@ -1,3 +1,5 @@
 *.vscode
 *env
 *liboqs
+logs/
+*__pycache__/

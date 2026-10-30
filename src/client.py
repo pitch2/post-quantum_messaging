@@ -4,17 +4,31 @@ import asyncio
 
 # Libs
 from utils.network import Network_layer
-from utils.crypto import Crypto_layer
+from utils.colors import *
+import utils.logger as lgr
+
+# Extenals libs
+from prompt_toolkit import PromptSession
+from prompt_toolkit.completion import WordCompleter
 
 class UI_layer:
     def __init__(self):
+        self.logger = lgr.setup_logger("client")
+        self.debug = True
         self.initiator = False
         self.role_str = ""
-        self.network_message = Network_layer()
+        self.network_message = Network_layer(debug=self.debug)
+
+    def create_header(self):
+        self.logger.info("Start session")
+        print(orange("="*40))
+        print(orange(" "*5 + "Messagerie Post-Quantique"))
+        print(orange("="*40))
 
     def create_session(self):
         while True:
-            reponse = input("Êtes-vous l'initiateur ? (Oui/Non) : ").strip().lower()
+            reponse = input(orange("Êtes-vous l'initiateur ? (Oui/Non) : ")).strip().lower()
+            self.logger.info(f"Initiator : {reponse}")
             if reponse in ("oui", "o", "yes"):
                 self.initiator = True
                 return True
@@ -22,28 +36,34 @@ class UI_layer:
                 self.initiator = False
                 return True
             else:
-                print("Réponse invalide, réessayez.")
+                print(orange("Réponse invalide, réessayez."))
 
     def begin_banner(self):
-        print("="*40)
+        print(orange("="*40))
         if self.initiator:
-            print(" "*20, "Vous êtes l'initiateur de la conversation")
+            print(orange(" "*10 + "Vous êtes l'initiateur de la conversation"))
             self.role_str = "Initiator"
         else:
-            print(" "*20, "Vous n'êtes pas l'initiateur de la conversation (vous devez attendre)")
+            print(orange(" "*10 + "Vous n'êtes pas l'initiateur de la conversation (vous devez attendre)"))
             self.role_str = "Repondeur"
-        print("="*40)
+        print(orange("="*40))
 
     async def start_service(self) -> None:
         try:
+            self.logger.debug("Start service")
+            self.create_header()
             self.create_session()
             self.begin_banner()
-            await self.network_message.start(self.initiator)
+
+
+            await self.network_message.start(is_initiator=self.initiator)
+
         except Exception as e:
             import traceback
+            print(orange("Une erreur est survenue :"))
             traceback.print_exc()
         finally:
-            input("Appuyez sur Entrée pour fermer...")
+            input(orange("Appuyez sur Entrée pour fermer..."))
 
 Client = UI_layer()
 asyncio.run(Client.start_service())
