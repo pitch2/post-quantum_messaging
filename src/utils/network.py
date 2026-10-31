@@ -25,9 +25,19 @@ class Network_layer:
 
     async def initiator_handcheck_pipeline(self):
         try:
-            first_packet = self.init_crypto.first_gen_initiator_create()
-            await self.socket.send(first_packet)
+            IKE_SA_INIT_packet_send = self.init_crypto.INIT_gen_initiator_create()
+            await self.socket.send(IKE_SA_INIT_packet_send)
             self.logger.info("Send first packet")
+
+            IKE_INIT_packet_rcv = await self.socket.recv()
+            IKE_INIT_packet_rcv = json.loads(IKE_INIT_packet_rcv.decode("utf-8"))
+            self.logger.info(f"Second packet was received : {IKE_INIT_packet_rcv}")
+
+            if IKE_INIT_packet_rcv["type"] == "IKE_SA_INIT":
+                self.init_crypto.INIT_get_receiver(IKE_INIT_packet_rcv)
+
+            IKE_INTERN_packet_send = self.init_crypto.create_IKE_INTERN_init()
+            await self.socket.send(IKE_INTERN_packet_send)
 
         except Exception as e:
             raise e
@@ -35,13 +45,20 @@ class Network_layer:
 
     async def receiver_handcheck_pipeline(self):
         try:
-            packet = await self.socket.recv()
+            unknow_packet_rcv = await self.socket.recv()
+            self.logger.debug("Receive packet for unknow step of Handcheck")
 
-            self.logger.debug("Receive packet")
-            packet_decode = json.loads(packet.decode("utf-8"))
+            unknow_packet_rcv = json.loads(unknow_packet_rcv.decode("utf-8"))
 
-            if packet_decode["type"] == "IKE_SA_INIT":
-                self.recv_crypto.first_get_receiver(packet_decode)
+            if unknow_packet_rcv["type"] == "IKE_SA_INIT":
+                self.logger.debug("Packet of IKE_SA_INIT")
+                IKE_SA_INIT_packet_send = self.recv_crypto.process_IKE_SA_INIT_rcv(unknow_packet_rcv)
+                await self.socket.send(IKE_SA_INIT_packet_send)
+
+            if unknow_packet_rcv["type"] == "IKE_INTERMEDIATE":
+                self.logger.debug("Packet of IKE_INTERMEDIATE")
+                self.recv_crypto.process_IKE_INTERN_rcv(unknow_packet_rcv)
+                
 
             self.logger.warning("OK OK OK")
         except Exception as e: 
@@ -52,13 +69,13 @@ class Network_layer:
         if is_initiator:
             self.socket.connect(f"tcp://{peer}:{port}")
             print(f"[{self.my_id.decode()}] Connecté sur le port {port}")
-            ## Start handcheck sender##
+            ## Start handcheck sender ##
             await self.initiator_handcheck_pipeline()
             
         else:
             self.socket.bind(f"tcp://*:{port}")
             print(f"[{self.my_id.decode()}] En écoute sur le port {port}")
-            ## Start handcheck receiver##
+            ## Start handcheck receiver ##
             await self.receiver_handcheck_pipeline()
 
         await asyncio.gather(

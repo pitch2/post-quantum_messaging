@@ -1,6 +1,8 @@
 # Basics import
 import os
+import sys
 import asyncio
+
 
 # Libs
 from utils.network import Network_layer
@@ -10,6 +12,17 @@ import utils.logger as lgr
 # Extenals libs
 from prompt_toolkit import PromptSession
 from prompt_toolkit.completion import WordCompleter
+
+# FIX
+def run_async(coro):
+    if sys.platform == "win32" and hasattr(asyncio, "Runner"):
+        with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+            return runner.run(coro)
+    elif sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+        return asyncio.run(coro)
+    else:
+        return asyncio.run(coro)
 
 class UI_layer:
     def __init__(self):
@@ -21,9 +34,9 @@ class UI_layer:
 
     def create_header(self):
         self.logger.info("Start session")
-        print(orange("="*40))
+        print(orange("="*80))
         print(orange(" "*5 + "Messagerie Post-Quantique"))
-        print(orange("="*40))
+        print(orange("="*80))
 
     def create_session(self):
         while True:
@@ -39,14 +52,14 @@ class UI_layer:
                 print(orange("Réponse invalide, réessayez."))
 
     def begin_banner(self):
-        print(orange("="*40))
+        print(orange("="*80))
         if self.initiator:
-            print(orange(" "*10 + "Vous êtes l'initiateur de la conversation"))
+            print(orange(" "*5 + "Vous êtes l'initiateur de la conversation"))
             self.role_str = "Initiator"
         else:
-            print(orange(" "*10 + "Vous n'êtes pas l'initiateur de la conversation (vous devez attendre)"))
+            print(orange(" "*5 + "Vous n'êtes pas l'initiateur de la conversation (vous devez attendre)"))
             self.role_str = "Repondeur"
-        print(orange("="*40))
+        print(orange("="*80))
 
     async def start_service(self) -> None:
         try:
@@ -66,4 +79,4 @@ class UI_layer:
             input(orange("Appuyez sur Entrée pour fermer..."))
 
 Client = UI_layer()
-asyncio.run(Client.start_service())
+run_async(Client.start_service())
