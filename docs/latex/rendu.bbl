@@ -1,0 +1,27 @@
+\begin{thebibliography}{1}
+
+\bibitem{anssi_avis_pqc}
+{ANSSI}.
+\newblock Avis de l'anssi sur la migration vers la cryptographie post-quantique.
+\newblock Technical report, Agence nationale de la s{\'e}curit{\'e} des syst{\`e}mes d'information, 2023.
+\newblock 2\textsuperscript{e} {\'e}dition, mise \`a jour 2025. \url{https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/}.
+
+\bibitem{anssi_pg083}
+{ANSSI}.
+\newblock Guide des m{\'e}canismes cryptographiques (anssi-pg-083), annexe b1 du r{\'e}f{\'e}rentiel g{\'e}n{\'e}ral de s{\'e}curit{\'e}.
+\newblock Technical report, Agence nationale de la s{\'e}curit{\'e} des syst{\`e}mes d'information, 2026.
+\newblock \'Edition du 20 mars 2026.
+
+\bibitem{nist_sp80038d}
+{NIST}.
+\newblock Sp 800-38d --- recommendation for block cipher modes of operation: Galois/counter mode (gcm) and gmac.
+\newblock Technical report, National Institute of Standards and Technology, 2007.
+\newblock \url{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf}.
+
+\bibitem{nist_fips203}
+{NIST}.
+\newblock Fips 203 --- module-lattice-based key-encapsulation mechanism standard (ml-kem).
+\newblock Technical report, National Institute of Standards and Technology, 2024.
+\newblock Publi{\'e} le 13 ao{\^u}t 2024. \url{https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf}.
+
+\end{thebibliography}

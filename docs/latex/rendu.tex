@@ -1,6 +1,138 @@
 \documentclass[a4paper,12pt]{article}
 \usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{threeparttable}
+\usepackage{float}
+
+
+\title{Création d'une messagerie sécurisée intégrant des algorithmes post-quantiques}
+\author{Adrien Pichon}
+\date{\today}
 
 \begin{document}
-texte
+
+\maketitle
+
+% Sous-titre
+\begin{center}
+    \large Sujet : Créer une messagerie sécurisée utilisant des algorithmes post-quantiques
+\end{center}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Dans ce document, je vais vous présenter mon travail sur une messagerie post-quantique basée sur un réseau P2P, ici dans un environnement de test fermé, sur un même réseau. 
+La partie principale du projet est une application développée en Python, sans IA. L'IA a été uniquement utilisée dans une partie d'audit de mon code, afin de vérifier la qualité des chiffrements
+
+\section{État de l'art}
+
+Afin de fournir une messagerie sécurisé résistants aux attaques actuelles et futures, il faut utilisé des algorithmes différents et adaptés.
+La problématique réside dans la complexité à ces algorithmes qui doivent être mathématiquements assez robustes pour ne pas être en capacité dans X années avec des puissances de calcul qunatique (Qbit), à lire les messages actuels.
+Un ensemble de recommendation d'algorithmes ainsi que de méthodes d'échanges sont donc conseillé, et obligatoire pour une certification en 2027. Soit très prochainement.
+
+Voici le tableau des obligations futures :
+\begin{table}[H]
+  \centering
+  \begin{threeparttable}
+    \begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X c}
+      \toprule
+      \textbf{Année} & \textbf{Échéance} & \textbf{Action requise} & \textbf{Réf.} \\
+      \midrule
+      2026 & Fin de l'année & Pilotes engagés pour les cas d'usage à risque «~intermédiaire~» et «~élevé~» (feuille de route UE) & \tnote{b} \\
+      2027 & \textendash & \textbf{Obligations PQC pour l'entrée en qualification} des produits (ANSSI) & \tnote{a} \\
+      2030 & Après 2030 & RSA, ECDSA, ECDH, EdDSA et DH \textbf{dépréciés}~; établissement de clés PQC exigé pour les HVA fédéraux (EO~14412) & \tnote{c,d} \\
+      2031 & 31 déc. 2031 & Signatures et authentification PQC \textbf{exigées} pour les HVA et systèmes à fort impact (EO~14412) & \tnote{d} \\
+      2035 & Après 2035 & RSA/ECC \textbf{interdits} dans les standards NIST, y compris les systèmes legacy & \tnote{c} \\
+      \bottomrule
+    \end{tabularx}
+    \begin{tablenotes}[flushleft]\footnotesize
+      \item[a] ANSSI, \emph{Cryptographie post-quantique (PQC)} et \emph{FAQ sur la cryptographie post-quantique}, \url{https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/}.
+      \item[b] NIS Cooperation Group, \emph{Coordinated Implementation Roadmap}.
+      \item[c] NIST, \emph{IR 8547}, 27 octobre 2026, \url{https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf}.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+
+\subsection{Algorithme classique}
+
+Le chiffrement post-quantique repose sur un ensemble d'algorithmes empilés
+en couches. La \textbf{première couche} de cette pile est un algorithme de
+\textbf{chiffrement classique}. Dans l'application, j'ai fait le choix de
+\textbf{X25519}, un algorithme appartenant à la catégorie de la
+\textbf{cryptographie asymétrique classique}. Il est utilisé pour la
+première couche d'\textbf{établissement de clés}.
+
+Sa sécurité repose sur la difficulté du \emph{problème du logarithme
+discret sur les courbes elliptiques} (ECDLP), calculé sur la courbe
+\emph{Curve25519}, d'où son nom.
+
+Ce choix est conforme aux recommandations de l'ANSSI, qui impose
+l'\emph{hybridation}~: combiner un algorithme classique éprouvé et bien
+étudié (tel que X25519) avec un mécanisme d'encapsulation de clés
+post-quantique, afin de garantir la non-régression de la sécurité
+classique~\cite{anssi_avis_pqc, anssi_pg083}.
+
+La bibliothèque utilisée pour cette intégration est~:
+\begin{verbatim}
+cryptography.hazmat.primitives.asymmetric.X25519
+\end{verbatim}
+
+Afin de sécuriser les messages, l'application utilise également
+\textbf{AES-256-GCM} pour le chiffrement du tunnel applicatif. À la
+différence des couches précédentes (X25519 et ML-KEM-768), il s'agit cette
+fois d'un chiffrement \emph{symétrique authentifié} (AEAD)~: le même algorithme
+chiffre et authentifie les données, et ce mécanisme n'est pas menacé par
+les ordinateurs quantiques~\cite{anssi_avis_pqc, nist_sp80038d}.
+
+
+\subsection{Algorithme post-quantique}
+
+Pour cette deuxième couche, qui permet l'\textbf{encapsulation} du secret
+partagé, nous utilisons \textbf{ML-KEM-768}, également appelé
+\textbf{Kyber768}~: il s'agit d'un mécanisme d'\emph{encapsulation de clés}
+(KEM, pour \emph{Key Encapsulation Mechanism}) standardisé par le NIST sous
+la référence \textbf{FIPS~203}~\cite{nist_fips203}. Ce mécanisme permet
+d'établir un secret partagé entre les deux pairs, en encapsulant celui-ci
+avec la clé publique du destinataire.
+
+Sa sécurité repose sur la difficulté du problème \emph{Module-LWE}
+(\emph{Learning With Errors} sur les \textbf{réseaux euclidiens} modulaires),
+un problème conjecturé difficile à résoudre, y compris pour un ordinateur
+quantique. L'ANSSI recommande explicitement ML-KEM (dérivé de
+CRYSTALS-Kyber) comme algorithme d'échange de clés post-quantique, à
+utiliser en mode hybride avec un algorithme classique tel que
+X25519~\cite{anssi_avis_pqc}.
+
+La bibliothèque utilisée pour cette intégration est~:
+\begin{verbatim}
+kyber_py.kyber.Kyber768
+\end{verbatim}
+
+\section{Partie 2}
+
+\subsection{Sous-partie 2.1}
+
+Contenu.
+
+\subsection{Sous-partie 2.2}
+
+Contenu.
+
+\section*{Conclusion}
+
+\addcontentsline{toc}{section}{Conclusion}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
 \end{document}
