@@ -1,0 +1,7 @@
+env/
+dev/
+docs/
+liboqs/
+logs/
+.git/
+*.log

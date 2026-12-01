@@ -1,0 +1,24 @@
+# Les deux conteneurs partagent la même image ; seul le rôle change.
+# Réseau : l'initiateur se connecte au service "repondeur" (DNS interne compose).
+
+services:
+  repondeur:
+    build: .
+    container_name: mq_repondeur
+    environment:
+      ROLE: repondeur
+      PORT: "5555"
+    stdin_open: true
+    tty: true
+
+  initiateur:
+    build: .
+    container_name: mq_initiateur
+    environment:
+      ROLE: initiateur
+      PEER_HOST: repondeur
+      PORT: "5555"
+    depends_on:
+      - repondeur
+    stdin_open: true
+    tty: true

@@ -3,7 +3,6 @@ import os
 import sys
 import asyncio
 
-
 # Libs
 from utils.network import Network_layer
 from utils.colors import *
@@ -39,6 +38,18 @@ class UI_layer:
         print(orange("="*80))
 
     def create_session(self):
+        # Docker : rôle imposé par l'environnement (ROLE=initiateur|repondeur)
+        role_env = os.environ.get("ROLE", "").strip().lower()
+        if role_env in ("initiateur", "initiator", "i"):
+            self.initiator = True
+            self.logger.info("Role from env : initiator")
+            return True
+        if role_env in ("repondeur", "responder", "r"):
+            self.initiator = False
+            self.logger.info("Role from env : responder")
+            return True
+
+        # Sinon : prompt interactif (usage local)
         while True:
             reponse = input(orange("Êtes-vous l'initiateur ? (Oui/Non) : ")).strip().lower()
             self.logger.info(f"Initiator : {reponse}")
@@ -69,7 +80,10 @@ class UI_layer:
             self.begin_banner()
 
 
-            await self.network_message.start(is_initiator=self.initiator)
+            # Pair/port : env pour Docker, valeurs par défaut pour le local
+            peer = os.environ.get("PEER_HOST", "127.0.0.1")
+            port = int(os.environ.get("PORT", "5555"))
+            await self.network_message.start(is_initiator=self.initiator, peer=peer, port=port)
 
         except Exception as e:
             import traceback

@@ -31,7 +31,20 @@
 \addcontentsline{toc}{section}{Introduction}
 
 Dans ce document, je vais vous présenter mon travail sur une messagerie post-quantique basée sur un réseau P2P, ici dans un environnement de test fermé, sur un même réseau. 
-La partie principale du projet est une application développée en Python, sans IA. L'IA a été uniquement utilisée dans une partie d'audit de mon code, afin de vérifier la qualité des chiffrements
+\\
+\textbf{Utilisation de l'IA}
+\\
+La partie principale du projet est une application développée en Python, sans IA. 
+Elle à été utilisé dans les cas suivants : partie d'audit de mon code (afin de vérifier la qualité des chiffrements), amélioration des benchmarks.
+\\
+Outils : Mistral Vibe
+\\
+Modèles : GLM-5.3 et Mistral Large 4
+\\
+Mode de raisonnement : Medium
+\\
+Uniquement en mode ASK (aucunes validations, executions et modifications du code en direct)
+
 
 \section{État de l'art}
 
@@ -118,17 +131,34 @@ La bibliothèque utilisée pour cette intégration est~:
 kyber_py.kyber.Kyber768
 \end{verbatim}
 
-\section{Partie 2}
+\subsection{Les algorithmes autre que chiffrement}
 
-\subsection{Sous-partie 2.1}
+D'autre algorithmes sont utilisé dans la messagerie. 
+Le Proof Identitity Check permet d'intégrer
+
+
+\section{Méthodoligie et pipeline}
+
+\subsection{Etablissement de la session}
 
 Contenu.
 
-\subsection{Sous-partie 2.2}
+\subsection{Echanges entre les clients}
 
 Contenu.
+
+\section{Mesures}
+
+\section{Problématiques}
+Nouveau article claude
+
 
 \section*{Conclusion}
+
++ pdf, image, groupe
++ hors réseau = nouvelle problématique
++ code en lui même potentiellement faiible
+
 
 \addcontentsline{toc}{section}{Conclusion}
 

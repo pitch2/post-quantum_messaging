@@ -17,6 +17,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from utils.colors import *
 import utils.logger as lgr
+from utils.metrics import metrics
 
 # Constantes du proof d'identité (IKE_AUTH)
 SHA384_LEN = 48          # taille du tag HMAC-SHA384 en octets
@@ -74,8 +75,9 @@ class Crypto_layer_initiator():
 
     def INIT_gen_initiator_create(self) -> bytes:
         try:
-            self.initiator_private_key_X255 = x25519.X25519PrivateKey.generate()
-            self.initiator_public_key_X255 = self.initiator_private_key_X255.public_key()
+            with metrics.measure_cpu("x25519_keygen"):
+                self.initiator_private_key_X255 = x25519.X25519PrivateKey.generate()
+                self.initiator_public_key_X255 = self.initiator_private_key_X255.public_key()
 
             self.initiator_public_key_X255_network = self.initiator_public_key_X255.public_bytes_raw().hex()
 
@@ -110,7 +112,8 @@ class Crypto_layer_initiator():
 
             self.receiver_public_key = x25519.X25519PublicKey.from_public_bytes(self.receiver_public_key)
 
-            self.sk_classic = self.initiator_private_key_X255.exchange(self.receiver_public_key)
+            with metrics.measure_cpu("x25519_exchange"):
+                self.sk_classic = self.initiator_private_key_X255.exchange(self.receiver_public_key)
 
             if self.debug:
                 print(gris(f"Votre sk_classic est : {self.sk_classic}"))
@@ -123,12 +126,14 @@ class Crypto_layer_initiator():
 
     def create_IKE_INTERN_init(self) -> bytes:
         try:
-            self.initiator_pk, self.initiator_sk = Kyber768.keygen()
+            with metrics.measure_cpu("mlkem768_keygen"):
+                self.initiator_pk, self.initiator_sk = Kyber768.keygen()
             self.create_AESGCM_function()
 
-            self.encrypted_key_ike = self.aesgcm_algo.encrypt(
-                self.nonce_aes, self.initiator_pk, associated_data=b"IKE_INTERMEDIATE"
-            )
+            with metrics.measure_cpu("aesgcm_encrypt_kem_pk"):
+                self.encrypted_key_ike = self.aesgcm_algo.encrypt(
+                    self.nonce_aes, self.initiator_pk, associated_data=b"IKE_INTERMEDIATE"
+                )
 
             packet = {
                 "type" : "IKE_INTERMEDIATE",
@@ -158,7 +163,8 @@ class Crypto_layer_initiator():
             ct_rcv = bytes.fromhex(packet["ciphertext"])
 
             self.kem_ct = ct_rcv
-            self.kem_secret = Kyber768.decaps(self.initiator_sk, ct_rcv)
+            with metrics.measure_cpu("mlkem768_decaps"):
+                self.kem_secret = Kyber768.decaps(self.initiator_sk, ct_rcv)
             self.logger.info("kem_secret dérivé (décapsulation OK)")
 
         except Exception as e:
@@ -167,12 +173,13 @@ class Crypto_layer_initiator():
 
     def create_AESGCM_function(self):
         try:
-            ike_key_sender = HKDF(
-                algorithm=hashes.SHA384(),
-                length=32,
-                salt = self.initiator_nonce + self.receiver_nonce,
-                info=b"IKEv2-SK-Protection-Quantique"
-            ).derive(self.sk_classic)
+            with metrics.measure_cpu("hkdf_ike_key"):
+                ike_key_sender = HKDF(
+                    algorithm=hashes.SHA384(),
+                    length=32,
+                    salt = self.initiator_nonce + self.receiver_nonce,
+                    info=b"IKEv2-SK-Protection-Quantique"
+                ).derive(self.sk_classic)
 
             self.aesgcm_algo = AESGCM(ike_key_sender)
 
@@ -204,10 +211,12 @@ class Crypto_layer_initiator():
 
             transcript = self._build_transcript()
 
-            proof = hmac.new(self.PSK.encode("utf-8"), self.ID + transcript, hashlib.sha384).digest()
+            with metrics.measure_cpu("hmac_sha384_proof"):
+                proof = hmac.new(self.PSK.encode("utf-8"), self.ID + transcript, hashlib.sha384).digest()
 
             nonce_auth = os.urandom(12)
-            ciphertext_auth = self.aesgcm_algo.encrypt(nonce_auth, self.ID + proof, AUTH_AAD)
+            with metrics.measure_cpu("aesgcm_encrypt_auth"):
+                ciphertext_auth = self.aesgcm_algo.encrypt(nonce_auth, self.ID + proof, AUTH_AAD)
 
             self.logger.info("Proof d'identité de l'initiateur généré")
 
@@ -227,12 +236,14 @@ class Crypto_layer_initiator():
             nonce_auth = bytes.fromhex(packet["nonce"])
             ciphertext_auth = bytes.fromhex(packet["ciphertext"])
 
-            payload_auth = self.aesgcm_algo.decrypt(nonce_auth, ciphertext_auth, AUTH_AAD)
+            with metrics.measure_cpu("aesgcm_decrypt_auth"):
+                payload_auth = self.aesgcm_algo.decrypt(nonce_auth, ciphertext_auth, AUTH_AAD)
 
             recu_id = payload_auth[:-SHA384_LEN]
             recu_proof = payload_auth[-SHA384_LEN:]
 
-            expected_proof = hmac.new(self.PSK.encode("utf-8"), recu_id + self._build_transcript(), hashlib.sha384).digest()
+            with metrics.measure_cpu("hmac_sha384_verify"):
+                expected_proof = hmac.new(self.PSK.encode("utf-8"), recu_id + self._build_transcript(), hashlib.sha384).digest()
 
             if not hmac.compare_digest(recu_proof, expected_proof):
                 raise ValueError("Échec d'authentification du répondeur")
@@ -271,11 +282,12 @@ class Crypto_layer_initiator():
 
             uniq_nonce = os.urandom(12)
 
-            ciphertext_msg = self.aesgcm_prepare_function.encrypt(
-                nonce=uniq_nonce,
-                data=message.encode("utf-8"),
-                associated_data=AAD_MSG
-            )
+            with metrics.measure_cpu("aesgcm_encrypt_msg"):
+                ciphertext_msg = self.aesgcm_prepare_function.encrypt(
+                    nonce=uniq_nonce,
+                    data=message.encode("utf-8"),
+                    associated_data=AAD_MSG
+                )
 
             self.seq_msg += 1  # incrémenté APRÈS l'envoi effectif
 
@@ -305,11 +317,12 @@ class Crypto_layer_initiator():
                 )
                 return None
 
-            message_dechiffre = self.aesgcm_decode_function.decrypt(
-                nonce=nonce_recu,
-                data=ciphertext_recu,
-                associated_data=AAD_MSG
-            )
+            with metrics.measure_cpu("aesgcm_decrypt_msg"):
+                message_dechiffre = self.aesgcm_decode_function.decrypt(
+                    nonce=nonce_recu,
+                    data=ciphertext_recu,
+                    associated_data=AAD_MSG
+                )
 
             self.last_seq_recv = seq
             self.logger.info(f"Dechiffrement successfull {packet} -> {message_dechiffre}")
@@ -370,7 +383,8 @@ class Crypto_layer_receiver():
             self.receiver_private_key_X255 = x25519.X25519PrivateKey.generate()
             self.receiver_public_key_X255 = self.receiver_private_key_X255.public_key()
 
-            self.sk_classic = self.receiver_private_key_X255.exchange(self.received_pub_bytes_from_initiator)
+            with metrics.measure_cpu("x25519_exchange"):
+                self.sk_classic = self.receiver_private_key_X255.exchange(self.received_pub_bytes_from_initiator)
 
             # Dérivation de la clé de protection IKE : nécessaire AVANT de déchiffrer IKE_INTERMEDIATE
             self.create_AESGCM_function()
@@ -406,10 +420,12 @@ class Crypto_layer_receiver():
             self.nonce_aes_initiator = bytes.fromhex(packet["nonce"])
             self.encrypted_key_ike_initiator = bytes.fromhex(packet["ciphertext"])
 
-            self.decrypted_initiator_kem_pk = self.aesgcm_algo.decrypt(self.nonce_aes_initiator, self.encrypted_key_ike_initiator, associated_data=b"IKE_INTERMEDIATE")
+            with metrics.measure_cpu("aesgcm_decrypt_kem_pk"):
+                self.decrypted_initiator_kem_pk = self.aesgcm_algo.decrypt(self.nonce_aes_initiator, self.encrypted_key_ike_initiator, associated_data=b"IKE_INTERMEDIATE")
 
             # Encapsulation avec la pk KEM de l'initiateur -> secret + ct à renvoyer
-            self.kem_secret, self.kem_ct = Kyber768.encaps(self.decrypted_initiator_kem_pk)
+            with metrics.measure_cpu("mlkem768_encaps"):
+                self.kem_secret, self.kem_ct = Kyber768.encaps(self.decrypted_initiator_kem_pk)
 
             if self.debug:
                 print(gris(f"\n \
@@ -443,12 +459,13 @@ class Crypto_layer_receiver():
         
     def create_AESGCM_function(self):
         try:
-            ike_key_sender = HKDF(
-                algorithm=hashes.SHA384(),
-                length=32,
-                salt = self.initiator_nonce + self.receiver_nonce,
-                info=b"IKEv2-SK-Protection-Quantique"
-            ).derive(self.sk_classic)
+            with metrics.measure_cpu("hkdf_ike_key"):
+                ike_key_sender = HKDF(
+                    algorithm=hashes.SHA384(),
+                    length=32,
+                    salt = self.initiator_nonce + self.receiver_nonce,
+                    info=b"IKEv2-SK-Protection-Quantique"
+                ).derive(self.sk_classic)
 
             self.aesgcm_algo = AESGCM(ike_key_sender)
 
@@ -460,19 +477,20 @@ class Crypto_layer_receiver():
         try:
             self.sk_hybrid = self.sk_classic + self.kem_secret
 
-            session_key_a2b = HKDF(
-                algorithm=hashes.SHA384(),
-                length=32,
-                salt = self.initiator_nonce + self.receiver_nonce,
-                info=b"IKEv2-Hybrid-AES256-PQ-A2B"
-            ).derive(self.sk_hybrid)
+            with metrics.measure_cpu("hkdf_session_keys"):
+                session_key_a2b = HKDF(
+                    algorithm=hashes.SHA384(),
+                    length=32,
+                    salt = self.initiator_nonce + self.receiver_nonce,
+                    info=b"IKEv2-Hybrid-AES256-PQ-A2B"
+                ).derive(self.sk_hybrid)
 
-            session_key_b2a = HKDF(
-                algorithm=hashes.SHA384(),
-                length=32,
-                salt = self.initiator_nonce + self.receiver_nonce,
-                info=b"IKEv2-Hybrid-AES256-PQ-B2A"
-            ).derive(self.sk_hybrid)
+                session_key_b2a = HKDF(
+                    algorithm=hashes.SHA384(),
+                    length=32,
+                    salt = self.initiator_nonce + self.receiver_nonce,
+                    info=b"IKEv2-Hybrid-AES256-PQ-B2A"
+                ).derive(self.sk_hybrid)
 
             self.aesgcm_prepare_function = AESGCM(session_key_b2a)  # récepteur -> initiateur
             self.aesgcm_decode_function = AESGCM(session_key_a2b)   # décrypte les messages de l'initiateur
@@ -486,12 +504,14 @@ class Crypto_layer_receiver():
             nonce_auth = bytes.fromhex(packet["nonce"])
             ciphertext_auth = bytes.fromhex(packet["ciphertext"])
 
-            payload_auth = self.aesgcm_algo.decrypt(nonce_auth, ciphertext_auth, AUTH_AAD)
+            with metrics.measure_cpu("aesgcm_decrypt_auth"):
+                payload_auth = self.aesgcm_algo.decrypt(nonce_auth, ciphertext_auth, AUTH_AAD)
 
             recu_id = payload_auth[:-SHA384_LEN]
             recu_proof = payload_auth[-SHA384_LEN:]
 
-            expected_proof = hmac.new(self.PSK, recu_id + self._build_transcript(), hashlib.sha384).digest()
+            with metrics.measure_cpu("hmac_sha384_verify"):
+                expected_proof = hmac.new(self.PSK, recu_id + self._build_transcript(), hashlib.sha384).digest()
 
             if not hmac.compare_digest(recu_proof, expected_proof):
                 raise ValueError("Échec d'authentification de l'initiateur")
@@ -507,10 +527,12 @@ class Crypto_layer_receiver():
         try:
             transcript = self._build_transcript()
 
-            proof = hmac.new(self.PSK, self.ID + transcript, hashlib.sha384).digest()
+            with metrics.measure_cpu("hmac_sha384_proof"):
+                proof = hmac.new(self.PSK, self.ID + transcript, hashlib.sha384).digest()
 
             nonce_auth = os.urandom(12)
-            ciphertext_auth = self.aesgcm_algo.encrypt(nonce_auth, self.ID + proof, AUTH_AAD)
+            with metrics.measure_cpu("aesgcm_encrypt_auth"):
+                ciphertext_auth = self.aesgcm_algo.encrypt(nonce_auth, self.ID + proof, AUTH_AAD)
 
             self.logger.info("Proof d'identité du répondeur généré")
 
@@ -532,11 +554,12 @@ class Crypto_layer_receiver():
 
             uniq_nonce = os.urandom(12)
 
-            ciphertext_msg = self.aesgcm_prepare_function.encrypt(
-                nonce=uniq_nonce,
-                data=message.encode("utf-8"),
-                associated_data=AAD_MSG
-            )
+            with metrics.measure_cpu("aesgcm_encrypt_msg"):
+                ciphertext_msg = self.aesgcm_prepare_function.encrypt(
+                    nonce=uniq_nonce,
+                    data=message.encode("utf-8"),
+                    associated_data=AAD_MSG
+                )
 
             self.seq_msg += 1  # incrémenté APRÈS l'envoi effectif
 
@@ -566,11 +589,12 @@ class Crypto_layer_receiver():
                 )
                 return None
 
-            message_dechiffre = self.aesgcm_decode_function.decrypt(
-                nonce=nonce_recu,
-                data=ciphertext_recu,
-                associated_data=AAD_MSG
-            )
+            with metrics.measure_cpu("aesgcm_decrypt_msg"):
+                message_dechiffre = self.aesgcm_decode_function.decrypt(
+                    nonce=nonce_recu,
+                    data=ciphertext_recu,
+                    associated_data=AAD_MSG
+                )
 
             self.last_seq_recv = seq
             self.logger.info(f"Dechiffrement successfull {packet} -> {message_dechiffre}")

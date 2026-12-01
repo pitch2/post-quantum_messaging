@@ -8,6 +8,7 @@ import zmq.asyncio
 from utils.colors import *
 import utils.logger as lgr
 from utils.crypto import Crypto_layer_initiator, Crypto_layer_receiver
+from utils.metrics import metrics
 
 
 class Network_layer:
@@ -27,10 +28,12 @@ class Network_layer:
     async def initiator_handcheck_pipeline(self):
         try:
             IKE_SA_INIT_packet_send = self.init_crypto.INIT_gen_initiator_create()
+            metrics.record_packet("IKE_SA_INIT_sent", len(IKE_SA_INIT_packet_send))
             await self.socket.send(IKE_SA_INIT_packet_send)
             self.logger.info("Send first packet")
 
             IKE_INIT_packet_rcv = await self.socket.recv()
+            metrics.record_packet("IKE_SA_INIT_recv", len(IKE_INIT_packet_rcv))
             IKE_INIT_packet_rcv = json.loads(IKE_INIT_packet_rcv.decode("utf-8"))
             self.logger.info(f"Second packet was received : {IKE_INIT_packet_rcv}")
 
@@ -38,10 +41,12 @@ class Network_layer:
                 self.init_crypto.INIT_get_receiver(IKE_INIT_packet_rcv)
 
             IKE_INTERN_packet_send = self.init_crypto.create_IKE_INTERN_init()
+            metrics.record_packet("IKE_INTERMEDIATE_sent", len(IKE_INTERN_packet_send))
             await self.socket.send(IKE_INTERN_packet_send)
 
             # --- IKE_INTERMEDIATE : réception du ct du KEM du récepteur ---
             IKE_INTERN_packet_rcv = await self.socket.recv()
+            metrics.record_packet("IKE_INTERMEDIATE_recv", len(IKE_INTERN_packet_rcv))
             IKE_INTERN_packet_rcv = json.loads(IKE_INTERN_packet_rcv.decode("utf-8"))
             self.logger.info(f"IKE_INTERMEDIATE response received : {IKE_INTERN_packet_rcv['type']}")
 
@@ -51,10 +56,13 @@ class Network_layer:
             # --- IKE_AUTH : envoi du proof d'initiateur, puis vérif du proof du récepteur ---
             print(gris("Start the proof identity check"))
 
-            await self.socket.send(self.init_crypto.identity_proof_check_send())
+            IKE_AUTH_packet_send = self.init_crypto.identity_proof_check_send()
+            metrics.record_packet("IKE_AUTH_sent", len(IKE_AUTH_packet_send))
+            await self.socket.send(IKE_AUTH_packet_send)
             self.logger.info("Send initiator proof")
 
             PROOF_packet_rcv = await self.socket.recv()
+            metrics.record_packet("IKE_AUTH_recv", len(PROOF_packet_rcv))
             PROOF_packet_rcv = json.loads(PROOF_packet_rcv.decode("utf-8"))
             self.init_crypto.identity_proof_check_rcv(PROOF_packet_rcv)
 
@@ -69,6 +77,7 @@ class Network_layer:
         try:
             # --- IKE_SA_INIT : réception des données de l'initiateur, envoi des miennes ---
             unknow_packet_rcv = await self.socket.recv()
+            metrics.record_packet("IKE_SA_INIT_recv", len(unknow_packet_rcv))
             self.logger.debug("Receive packet for unknow step of Handcheck")
 
             unknow_packet_rcv = json.loads(unknow_packet_rcv.decode("utf-8"))
@@ -76,25 +85,31 @@ class Network_layer:
             if unknow_packet_rcv["type"] == "IKE_SA_INIT":
                 self.logger.debug("Packet of IKE_SA_INIT")
                 IKE_SA_INIT_packet_send = self.recv_crypto.process_IKE_SA_INIT_rcv(unknow_packet_rcv)
+                metrics.record_packet("IKE_SA_INIT_sent", len(IKE_SA_INIT_packet_send))
                 await self.socket.send(IKE_SA_INIT_packet_send)
 
             # --- IKE_INTERMEDIATE : réception de la pk KEM, encapsulation, envoi du ct ---
             ike_intern_rcv_packet = await self.socket.recv()
+            metrics.record_packet("IKE_INTERMEDIATE_recv", len(ike_intern_rcv_packet))
             ike_intern_rcv_packet = json.loads(ike_intern_rcv_packet.decode("utf-8"))
 
             if ike_intern_rcv_packet["type"] == "IKE_INTERMEDIATE":
                 self.logger.debug("Packet of IKE_INTERMEDIATE")
                 KEM_ct_packet_send = self.recv_crypto.process_IKE_INTERN_rcv(ike_intern_rcv_packet)
+                metrics.record_packet("IKE_INTERMEDIATE_sent", len(KEM_ct_packet_send))
                 await self.socket.send(KEM_ct_packet_send)
 
             # --- IKE_AUTH : vérification du proof de l'initiateur, envoi de mon proof ---
             ike_auth_rcv_packet = await self.socket.recv()
+            metrics.record_packet("IKE_AUTH_recv", len(ike_auth_rcv_packet))
             ike_auth_rcv_packet = json.loads(ike_auth_rcv_packet.decode("utf-8"))
 
             if ike_auth_rcv_packet["type"] == "IKE_AUTH":
                 self.logger.debug("Packet of IKE_AUTH")
                 self.recv_crypto.identity_proof_check_recv(ike_auth_rcv_packet)
-                await self.socket.send(self.recv_crypto.identity_proof_check_send())
+                IKE_AUTH_packet_send = self.recv_crypto.identity_proof_check_send()
+                metrics.record_packet("IKE_AUTH_sent", len(IKE_AUTH_packet_send))
+                await self.socket.send(IKE_AUTH_packet_send)
 
             
 
@@ -131,7 +146,9 @@ class Network_layer:
 
     async def _listen_loop(self):
         while True:
+            self.logger.info("A message has been received !")
             packet_raw = await self.socket.recv_string()
+            metrics.record_packet("app_msg_recv", len(packet_raw))
             packet = json.loads(packet_raw)
             message = self.crypto.decode_packet(packet)
             if message is not None:
@@ -142,4 +159,7 @@ class Network_layer:
         while True:
             message = await asyncio.to_thread(input, "Vous > ")
             if message.strip():
-                await self.socket.send_string(self.crypto.prepare_encode_packet(message))
+                app_packet = self.crypto.prepare_encode_packet(message)
+                metrics.record_packet("app_msg_sent", len(app_packet))
+                await self.socket.send_string(app_packet)
+                self.logger.info("A message has been sent !")
