@@ -8,9 +8,6 @@ from utils.network import Network_layer
 from utils.colors import *
 import utils.logger as lgr
 
-# Extenals libs
-from prompt_toolkit import PromptSession
-from prompt_toolkit.completion import WordCompleter
 
 # FIX
 def run_async(coro):

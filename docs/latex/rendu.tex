@@ -126,7 +126,7 @@ CRYSTALS-Kyber) comme algorithme d'échange de clés post-quantique, à
 utiliser en mode hybride avec un algorithme classique tel que
 X25519~\cite{anssi_avis_pqc}.
 
-La bibliothèque utilisée pour cette intégration est~:
+La bibliothèque utilisée pour cette intégration est~:~\cite{kyber768_details}
 \begin{verbatim}
 kyber_py.kyber.Kyber768
 \end{verbatim}
@@ -134,17 +134,61 @@ kyber_py.kyber.Kyber768
 \subsection{Les algorithmes autre que chiffrement}
 
 D'autre algorithmes sont utilisé dans la messagerie. 
-Le Proof Identitity Check permet d'intégrer
+\subsubsection{PIC} 
+Le \textbf{Proof Identitity Check} permet de certifié la personne en face, 
+sans cette élement des alternations et usurpation peuvent être faite dans certains cas.
+Pour ça, on intègre donc PIC, qui est une clé PSK que on envoit via \textbf{hmac} (RFC 2104)
+On charge cette proof dans un ciphertext\_auth vers le client.
 
+\subsubsection{AES et HKDF} 
+\textbf{AES-GCM} (Advanced Encryption Standard - Galois/Counter Mode) : Algorithme de chiffrement symétrique authentifié (AEAD) qui assure à la fois la confidentialité (chiffrement), l'intégrité et l'authenticité (tag GMAC) des données, avec la possibilité d'authentifier des métadonnées en clair (AAD). Nécessite un nonce unique par message.
+
+\textbf{HKDF} (HMAC-based Extract-and-Expand Key Derivation Function) : Fonction de dérivation de clés (RFC 5869) qui transforme un secret initial en une ou plusieurs clés cryptographiques robustes de taille précise, en deux étapes : Extract (concentre l'entropie avec un sel) et Expand (génère les clés finales selon un contexte donné).
 
 \section{Méthodoligie et pipeline}
 
 \subsection{Etablissement de la session}
+L'établissement de la session / handcheck est la première étape pour établir un échange sécurisé.
 
-Contenu.
+\subsection{IKE\_SA\_INIT}
+\paragraph{Génération des clés.}
+Chaque partie (initiateur et receveur) génère une paire de clés
+privée/publique avec l'algorithme \texttt{X25519} (chiffrement classique).
+
+\paragraph{Nonce.}
+Un \emph{nonce} est généré afin de rendre l'échange unique.
+Ce nonce est utilisé durant toute la durée du handshake.
+
+\paragraph{Étape 1 : initiateur $\rightarrow$ receveur.}
+Ces deux informations sont envoyées en un seul paquet
+(la clé encodée en \texttt{base64}) à la personne visée :
+la clé publique et le nonce sont transmis de l'initiateur vers le receveur.
+
+\paragraph{Étape 2 : receveur $\rightarrow$ initiateur.}
+Le receveur traite la clé publique reçue, crée sa propre paire de clés,
+puis l'envoie avec son nonce à l'initiateur.
+
+\paragraph{Résultat :}
+On aboutit normalement à l'égalité suivante :
+\begin{equation}
+  \texttt{initiateur\_private\_key.exchange(receveur)}
+  \;=\;
+  \texttt{sk\_classic}
+  \;=\;
+  \texttt{receveur\_private\_key.exchange(initiateur)}
+\end{equation}
+
+
+\subsection{IKE\_AUTH}
+\label{subsec:ike_auth}
+
+L'initiateur génère sa paire de clés Kyber768, puis encapsule le secret
+post-quantique partagé. Ce secret est combiné avec le secret classique
+obtenu par l'échange X25519, puis les informations de contexte du handshake
+(nonces et identifiants des participants) sont intégrées à une dérivation de
+clés par \textbf{HKDF}(~\ref{subsec:ike_auth}).
 
 \subsection{Echanges entre les clients}
-
 Contenu.
 
 \section{Mesures}

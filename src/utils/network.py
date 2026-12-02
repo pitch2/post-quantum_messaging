@@ -5,6 +5,9 @@ import asyncio
 import zmq
 import zmq.asyncio
 
+from prompt_toolkit import PromptSession
+from prompt_toolkit.patch_stdout import patch_stdout
+
 from utils.colors import *
 import utils.logger as lgr
 from utils.crypto import Crypto_layer_initiator, Crypto_layer_receiver
@@ -23,6 +26,10 @@ class Network_layer:
         self.context = zmq.asyncio.Context()
         self.socket = self.context.socket(zmq.PAIR)
         self.my_id = os.urandom(4).hex().encode()
+
+        # Prompt interactif : prompt_toolkit gère l'entrelacement
+        # entre la saisie et l'affichage des messages reçus.
+        self.prompt = PromptSession("Vous > ")
 
 
     async def initiator_handcheck_pipeline(self):
@@ -138,10 +145,14 @@ class Network_layer:
         self.crypto.hybride_msg_create()
         print(gris("Clés de session établies - conversation ouverte"))
 
-        await asyncio.gather(
-            self._listen_loop(),
-            self._send_loop()
-        )
+        # patch_stdout : les print des autres tâches s'affichent
+        # au-dessus du prompt, sans l'écraser ni le dupliquer.
+        # raw=True : les séquences ANSI (couleurs) ne sont pas échappées.
+        with patch_stdout(raw=True):
+            await asyncio.gather(
+                self._listen_loop(),
+                self._send_loop()
+            )
 
 
     async def _listen_loop(self):
@@ -152,12 +163,12 @@ class Network_layer:
             packet = json.loads(packet_raw)
             message = self.crypto.decode_packet(packet)
             if message is not None:
-                print(f"Reçu: {message}")
+                print(gris(f"Reçu: {message}"))
 
 
     async def _send_loop(self):
         while True:
-            message = await asyncio.to_thread(input, "Vous > ")
+            message = await self.prompt.prompt_async()
             if message.strip():
                 app_packet = self.crypto.prepare_encode_packet(message)
                 metrics.record_packet("app_msg_sent", len(app_packet))

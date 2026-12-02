@@ -12,6 +12,12 @@
 \newblock Technical report, Agence nationale de la s{\'e}curit{\'e} des syst{\`e}mes d'information, 2026.
 \newblock \'Edition du 20 mars 2026.
 
+\bibitem{kyber768_details}
+{NHIMG}.
+\newblock Kyber dans les détails.
+\newblock Technical report, 2007.
+\newblock \url{https://nhimg.org/glossary/kyber768}.
+
 \bibitem{nist_sp80038d}
 {NIST}.
 \newblock Sp 800-38d --- recommendation for block cipher modes of operation: Galois/counter mode (gcm) and gmac.

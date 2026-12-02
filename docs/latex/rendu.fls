@@ -113,7 +113,6 @@ INPUT ./rendu.out
 OUTPUT rendu.out
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/tfm/public/lm/ec-lmr17.tfm
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/tfm/public/lm/ec-lmr12.tfm
-INPUT c:/tools/TinyTeX/texmf-dist/fonts/tfm/public/lm/ec-lmr9.tfm
 INPUT c:/tools/TinyTeX/texmf-var/fonts/map/pdftex/updmap/pdftex.map
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/tfm/public/lm/ec-lmr17.tfm
@@ -165,6 +164,8 @@ INPUT c:/tools/TinyTeX/texmf-dist/fonts/tfm/public/lm/ec-lmtt10.tfm
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/tfm/public/lm/ec-lmbx12.tfm
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/tfm/public/lm/ec-lmri12.tfm
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/tfm/public/lm/ec-lmtt12.tfm
+INPUT c:/tools/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc
+INPUT c:/tools/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc
 INPUT ./rendu.bbl
 INPUT ./rendu.bbl
 INPUT rendu.bbl
@@ -177,8 +178,8 @@ INPUT c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr12.pfb
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr17.pfb
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr7.pfb
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr8.pfb
-INPUT c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr9.pfb
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmri10.pfb
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmri12.pfb
+INPUT c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmsy10.pfb
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmtt10.pfb
 INPUT c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmtt12.pfb
