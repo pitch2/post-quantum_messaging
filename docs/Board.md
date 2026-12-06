@@ -6,32 +6,31 @@ kanban-plugin: board
 
 ## ToDo
 
-- [ ] Implementation du client-serveur
-- [ ] Création des clients
-- [ ] Créations des commandes clients
-- [ ] Gestion d'erreurs
 - [ ] Gestion historiques
 - [ ] Gestion de sessions
-- [ ] Création d'une interface
 - [ ] Prise en charge des images
 
 
 ## En cours
 
+- [ ] Tests de performances + mesures
+- [ ] Redaction
+- [ ] Tests d'attaque
 
 
 ## Finish
 
+- [ ] Créations des commandes clients
+- [ ] Création des clients
 - [ ] Compréhension des étapes
 - [ ] Création des échanges et génération sans l'aspect réseaux
 - [ ] Création des gits
+- [ ] Création d'une interface
+- [ ] Gestion d'erreurs
 
 
 ## 
 
-- [ ] Tests de performances + mesures
-- [ ] Redaction
-- [ ] Tests d'attaque
 
 
 

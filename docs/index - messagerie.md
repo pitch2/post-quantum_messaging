@@ -24,6 +24,8 @@ hideWhenEmpty: false # Hide TOC if no headings are found
 debugInConsole: false # Print debug info in Obsidian console
 ```
 
+![[Pasted image 20261011001452.png]]
+
 ## Objectifs
 - *Authentification* des correspondants
 - Garantir la *confidentialité* des messages
@@ -53,102 +55,17 @@ C'est la combinaison des deux qui permettent une hybridation du chiffrement comm
 >[!warning]
 >Comprendre comment l'hybridation est faite entre les deux algos
 
+---
 
-## Ordre des opérations pour la génération des clés
+Tous les échanges sont avec les méthodes *send* et *recv* car c'est du binaire (et non send_string, sinon encode et decode tt les échanges en base64.)
 
-### Étape 1 : Échange classique (`IKE_SA_INIT`)
+- Les nonces Ni et Nr sont généré une fois par conversation
+- Les nonces de AES-GCM sont à chaque message regénérer 
 
-#### Initiateur (Alice)
+----
+**Briques protocolaires manquantes pour le projet final** :
 
-- Génération de sa paire de clés classique $X25519$ (`alice_priv`, `alice_pub_dh`).
-    
-- Génération de son nonce aléatoire `Ni = secrets.token_bytes(32)`.
-    
-- **Envoi sur le réseau :** `(alice_pub_dh, Ni)` envoyé au répondeur.
-    
-
-#### Répondeur (Bob)
-
-Le répondeur reçoit les informations d'Alice `(alice_pub_dh, Ni)` :
-
-- **Calcul du secret classique partagé :**
-    
-    $$\text{sk\_classique} = \text{bob\_priv.exchange}(\text{alice\_pub\_dh})$$
-    
-- **Génération de sa propre paire $X25519$** (`bob_priv`, `bob_pub_dh`).
-    
-- **Génération de son nonce aléatoire :** `Nr = secrets.token_bytes(32)`.
-    
-- **Envoi sur le réseau (Réponse) :** `(bob_pub_dh, Nr)` renvoyé à l'initiateur.
-    
-
-_(À ce stade, l'initiateur reçoit `bob_pub_dh` et calcule à son tour `sk_classique`. Les deux possèdent le même secret classique)._
-
-### Étape 2 : Échange post-quantique (`IKE_INTERMEDIATE` / RFC 9370)
-
-#### Initiateur (Alice)
-
-- Génération de sa paire de clés post-quantique ML-KEM-768 (`alice_kem_pk`, `alice_kem_sk`).
-    
-- **Envoi sur le réseau (Chiffré / Fragmenté) :** `alice_kem_pk`.
-    
-
-#### Répondeur (Bob)
-
-Le répondeur reçoit `alice_kem_pk` :
-
-- **Encapsulation du secret post-quantique :**
-    
-    Python
-    
-    ```
-    ciphertext_pq, bob_secret_pq = Kyber768.encaps(alice_kem_pk)
-    ```
-    
-- **Envoi sur le réseau (Réponse) :** `ciphertext_pq`.
-    
-
-#### Initiateur (Alice)
-
-L'initiateur reçoit `ciphertext_pq` :
-
-- **Décapsulation du secret post-quantique :**
-    
-    Python
-    
-    ```
-    alice_secret_pq = Kyber768.decaps(alice_kem_sk, ciphertext_pq)
-    ```
-    
-
-_(Les deux possèdent maintenant `secret_pq` qui est identique)._
-
-### Étape 3 : Concaténation et Dérivation (HKDF)
-
-Chaque côté exécute localement le même assemblage sans plus rien envoyer sur le réseau :
-
-1. **Concaténation du secret hybride brut :**
-    
-    Python
-    
-    ```
-    sk_hybride = sk_classique + secret_pq
-    ```
-    
-2. **Dérivation de la clé de session AES-256 via HKDF-SHA384 :**
-    
-    Python
-    
-    ```
-    session_key = HKDF(
-        algorithm=hashes.SHA384(),
-        length=32,               # 256 bits pour AES-256
-        salt=Ni + Nr,            # Concaténation des deux nonces
-        info=b"IKEv2-Hybrid-AES256-Session-Key"
-    ).derive(sk_hybride)
-    ```
-    
-
-### Étape 4 : Canal de données (Données utiles / AES-256-GCM)
-
-Toutes les communications applicatives ultérieures sont chiffrées de façon symétrique avec `session_key` via l'algorithme **AES-256-GCM**.
+- **Gestion de la fragmentation UDP (RFC 7383)** : Nécessaire en conditions réseau réelles pour découper la clé publique ML-KEM-768 (1 184 octets) si le MTU est dépassé (ex. 1 500 octets - en-têtes IP/UDP).
+- **Couche Socket Réseau P2P réelle** : Le code tourne pour l'instant de manière séquentielle dans un notebook. Il faut implémenter une couche de transport UDP (`socket.socket(socket.AF_INET, socket.SOCK_DGRAM)`) avec un thread serveur (listening) et client.
+- **Authentification hybride des entités (`IKE_AUTH`)** : Le code actuel dérive des clés de session, mais ne réalise pas la signature numérique des paires ($ML\text{-}DSA$ / Dilithium ou certificats) pour se prémunir des attaques _Man-In-The-Middle_ (MitM) sur l'échange initial.
+- **Fenêtre anti-rejeu et gestion des numéros de séquence** : Indispensable sur le canal de données ESP/UDP pour détecter la réinjection de paquets chiffrés capturés par un attaquant.
