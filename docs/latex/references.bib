@@ -14,12 +14,61 @@
   note        = {\'Edition du 20 mars 2026},
 }
 
+@techreport{nist_sp80038d,
+  author      = {{NIST}},
+  title       = {SP 800-38D --- Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC},
+  institution = {National Institute of Standards and Technology},
+  year        = {2007},
+  note        = {\url{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf}},
+}
+
 @techreport{nist_fips203,
   author      = {{NIST}},
   title       = {FIPS 203 --- Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)},
   institution = {National Institute of Standards and Technology},
   year        = {2024},
   note        = {Publi{\'e} le 13 ao{\^u}t 2024. \url{https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf}},
+}
+
+@misc{kyber768_details,
+  author       = {{NHIMG}},
+  title        = {Kyber dans les détails},
+  year         = {2007},
+  howpublished = {\url{https://nhimg.org/glossary/kyber768}},
+}
+
+@misc{cirg2026,
+  author       = {{Cryptography Incident Review Group (CIRG)}},
+  title        = {Statement on the lattice cryptography results published by Anthropic},
+  year         = {2026},
+  month        = nov,
+  day          = {30},
+  howpublished = {\url{https://cirg.org/statements/1/}},
+  note         = {Évaluation indépendante : aucune menace immédiate pour les systèmes déployés ; même $2^{1000}$ opérations quantiques resteraient très en deçà du coût de l'attaque contre ML-KEM-512 et ML-DSA-44.}
+}
+
+@misc{rfc5869,
+  author       = {Krawczyk, Hugo and Eronen, Pasi},
+  title        = {RFC 5869 --- HMAC-based Extract-and-Expand Key Derivation Function (HKDF)},
+  year         = {2010},
+  howpublished = {\url{https://www.rfc-editor.org/rfc/rfc5869}},
+}
+
+@misc{rfc9370,
+  author       = {Fedyk, Don and Smyslov, Valery and Kivinen, Tero},
+  title        = {RFC 9370 --- Multiple Key Exchanges in IKEv2},
+  year         = {2023},
+  howpublished = {\url{https://www.rfc-editor.org/rfc/rfc9370}},
+}
+
+@misc{cloudflare2026,
+  author       = {Westerbaan, Bas and Aumasson, Jean-Philippe and Galicer, Mari and Patton, Christopher},
+  title        = {Post-quantum cryptography is still safe},
+  year         = {2026},
+  month        = dec,
+  day          = {1},
+  howpublished = {\url{https://blog.cloudflare.com/post-quantum-cryptography-is-still-safe/}},
+  note         = {Blog Cloudflare. Estimation : une implémentation directe de l'attaque nécessiterait au moins plusieurs milliards de qubits logiques, contre quelques milliers de qubits physiques aujourd'hui.}
 }
 
 @techreport{nist_fips197,
@@ -30,17 +79,10 @@
   note        = {\url{https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf}},
 }
 
-@techreport{nist_sp80038d,
+@techreport{nist_sp80056c,
   author      = {{NIST}},
-  title       = {SP 800-38D --- Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC},
+  title       = {SP 800-56C Rev. 2 --- Recommendation for Key-Derivation Methods in Key-Establishment Schemes},
   institution = {National Institute of Standards and Technology},
-  year        = {2007},
-  note        = {\url{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf}},
-}
-
-@techreport{kyber768_details,
-  author      = {{NHIMG}},
-  title       = {Kyber dans les détails},
-  year        = {2007},
-  note        = {\url{https://nhimg.org/glossary/kyber768}},
+  year        = {2020},
+  note        = {\url{https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-56Cr2.pdf}},
 }

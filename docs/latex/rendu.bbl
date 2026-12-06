@@ -12,12 +12,6 @@
 \newblock Technical report, Agence nationale de la s{\'e}curit{\'e} des syst{\`e}mes d'information, 2026.
 \newblock \'Edition du 20 mars 2026.
 
-\bibitem{kyber768_details}
-{NHIMG}.
-\newblock Kyber dans les détails.
-\newblock Technical report, 2007.
-\newblock \url{https://nhimg.org/glossary/kyber768}.
-
 \bibitem{nist_sp80038d}
 {NIST}.
 \newblock Sp 800-38d --- recommendation for block cipher modes of operation: Galois/counter mode (gcm) and gmac.
@@ -29,5 +23,32 @@
 \newblock Fips 203 --- module-lattice-based key-encapsulation mechanism standard (ml-kem).
 \newblock Technical report, National Institute of Standards and Technology, 2024.
 \newblock Publi{\'e} le 13 ao{\^u}t 2024. \url{https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf}.
+
+\bibitem{kyber768_details}
+{NHIMG}.
+\newblock Kyber dans les détails.
+\newblock \url{https://nhimg.org/glossary/kyber768}, 2007.
+
+\bibitem{cirg2026}
+{Cryptography Incident Review Group (CIRG)}.
+\newblock Statement on the lattice cryptography results published by anthropic.
+\newblock \url{https://cirg.org/statements/1/}, November 2026.
+\newblock Évaluation indépendante : aucune menace immédiate pour les systèmes déployés ; même $2^{1000}$ opérations quantiques resteraient très en deçà du coût de l'attaque contre ML-KEM-512 et ML-DSA-44.
+
+\bibitem{rfc5869}
+Hugo Krawczyk and Pasi Eronen.
+\newblock Rfc 5869 --- hmac-based extract-and-expand key derivation function (hkdf).
+\newblock \url{https://www.rfc-editor.org/rfc/rfc5869}, 2010.
+
+\bibitem{rfc9370}
+Don Fedyk, Valery Smyslov, and Tero Kivinen.
+\newblock Rfc 9370 --- multiple key exchanges in ikev2.
+\newblock \url{https://www.rfc-editor.org/rfc/rfc9370}, 2023.
+
+\bibitem{cloudflare2026}
+Bas Westerbaan, Jean-Philippe Aumasson, Mari Galicer, and Christopher Patton.
+\newblock Post-quantum cryptography is still safe.
+\newblock \url{https://blog.cloudflare.com/post-quantum-cryptography-is-still-safe/}, December 2026.
+\newblock Blog Cloudflare. Estimation : une implémentation directe de l'attaque nécessiterait au moins plusieurs milliards de qubits logiques, contre quelques milliers de qubits physiques aujourd'hui.
 
 \end{thebibliography}

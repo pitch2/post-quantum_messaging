@@ -19,29 +19,60 @@
 \citation{nist_fips203}
 \citation{anssi_avis_pqc}
 \citation{kyber768_details}
+\citation{anssi_avis_pqc}
+\citation{anssi_pg083}
+\citation{cirg2026}
+\citation{nist_fips203}
+\citation{rfc5869}
+\citation{rfc9370}
 \@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Algorithme post-quantique}{5}{subsection.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Les algorithmes autre que chiffrement}{5}{subsection.1.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.3.1}PIC}{5}{subsubsection.1.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.3.2}AES et HKDF}{5}{subsubsection.1.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Méthodoligie et pipeline}{6}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Etablissement de la session}{6}{subsection.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}IKE\_SA\_INIT}{6}{subsection.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Génération des clés.}{6}{section*.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Nonce.}{6}{section*.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Étape 1 : initiateur $\rightarrow $ receveur.}{6}{section*.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Étape 2 : receveur $\rightarrow $ initiateur.}{6}{section*.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Résultat :}{6}{section*.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}IKE\_AUTH}{6}{subsection.2.3}\protected@file@percent }
-\newlabel{subsec:ike_auth}{{2.3}{6}{IKE\_AUTH}{subsection.2.3}{}}
-\bibstyle{plain}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Combinaison retenue}{5}{subsection.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}Les algorithmes autres que le chiffrement}{6}{subsection.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.4.1}PIC}{6}{subsubsection.1.4.1}\protected@file@percent }
+\newlabel{subsec:pic}{{1.4.1}{6}{PIC}{subsubsection.1.4.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.4.2}AES et HKDF}{6}{subsubsection.1.4.2}\protected@file@percent }
+\newlabel{subsec:hkdfaes}{{1.4.2}{6}{AES et HKDF}{subsubsection.1.4.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Méthodologie et pipeline}{6}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Établissement de la session}{6}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Propriétés de sécurité visées}{6}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}IKE\_SA\_INIT}{7}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Génération des clés.}{7}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Nonce.}{7}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Étape 1 : initiateur $\rightarrow $ receveur.}{7}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Étape 2 : receveur $\rightarrow $ initiateur.}{7}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Résultat :}{7}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}IKE\_AUTH : établissement de la clé hybride}{8}{subsection.2.4}\protected@file@percent }
+\newlabel{subsec:ike_auth}{{2.4}{8}{IKE\_AUTH : établissement de la clé hybride}{subsection.2.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Synthèse du handshake}{8}{subsection.2.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Échanges de messages entre les clients}{9}{subsection.2.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Chiffrement et protection anti-rejeu.}{9}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Construction du paquet.}{9}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Réception.}{9}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Mesures}{10}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Résultats du benchmark}{10}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Octets échangés par type de paquet (1 session, les deux sens).}{10}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Temps CPU par opération cryptographique (30 sessions).}{10}{section*.12}\protected@file@percent }
+\pgfsyspdfmark {pgfid1}{7148012}{17487974}
+\pgfsyspdfmark {pgfid2}{34386018}{17487974}
+\pgfsyspdfmark {pgfid3}{19547422}{10288462}
+\citation{cirg2026}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Interprétation du benchmark}{11}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Octets par message et comparaison avec une version classique}{11}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Octets par message.}{11}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Version classique (X25519 seul, sans ML-KEM).}{11}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Nouvelle problématique}{11}{section.4}\protected@file@percent }
+\citation{cloudflare2026}
+\citation{cirg2026}
+\bibstyle{unsrt}
 \bibdata{references}
 \bibcite{anssi_avis_pqc}{1}
 \bibcite{anssi_pg083}{2}
-\bibcite{kyber768_details}{3}
-\bibcite{nist_sp80038d}{4}
-\bibcite{nist_fips203}{5}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Echanges entre les clients}{7}{subsection.2.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3}Mesures}{7}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Problématiques}{7}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{Conclusion}{7}{section*.8}\protected@file@percent }
-\gdef \@abspage@last{7}
+\bibcite{nist_sp80038d}{3}
+\bibcite{nist_fips203}{4}
+\@writefile{toc}{\contentsline {section}{Conclusion}{12}{section*.15}\protected@file@percent }
+\bibcite{kyber768_details}{5}
+\bibcite{cirg2026}{6}
+\bibcite{rfc5869}{7}
+\bibcite{rfc9370}{8}
+\bibcite{cloudflare2026}{9}
+\gdef \@abspage@last{13}

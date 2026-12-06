@@ -8,6 +8,7 @@
 \usepackage{hyperref}
 \usepackage{threeparttable}
 \usepackage{float}
+\usepackage{tikz}
 
 
 \title{Création d'une messagerie sécurisée intégrant des algorithmes post-quantiques}
@@ -35,7 +36,7 @@ Dans ce document, je vais vous présenter mon travail sur une messagerie post-qu
 \textbf{Utilisation de l'IA}
 \\
 La partie principale du projet est une application développée en Python, sans IA. 
-Elle à été utilisé dans les cas suivants : partie d'audit de mon code (afin de vérifier la qualité des chiffrements), amélioration des benchmarks.
+Elle a été utilisée dans les cas suivants : partie d'audit de mon code (afin de vérifier la qualité des chiffrements), amélioration des benchmarks.
 \\
 Outils : Mistral Vibe
 \\
@@ -43,14 +44,14 @@ Modèles : GLM-5.3 et Mistral Large 4
 \\
 Mode de raisonnement : Medium
 \\
-Uniquement en mode ASK (aucunes validations, executions et modifications du code en direct)
+Uniquement en mode ASK (aucune validation, exécution et modification du code en direct)
 
 
 \section{État de l'art}
 
-Afin de fournir une messagerie sécurisé résistants aux attaques actuelles et futures, il faut utilisé des algorithmes différents et adaptés.
-La problématique réside dans la complexité à ces algorithmes qui doivent être mathématiquements assez robustes pour ne pas être en capacité dans X années avec des puissances de calcul qunatique (Qbit), à lire les messages actuels.
-Un ensemble de recommendation d'algorithmes ainsi que de méthodes d'échanges sont donc conseillé, et obligatoire pour une certification en 2027. Soit très prochainement.
+Afin de fournir une messagerie sécurisée résistante aux attaques actuelles et futures, il faut utiliser des algorithmes différents et adaptés.
+La problématique réside dans la complexité de ces algorithmes qui doivent être mathématiquement assez robustes pour ne pas être en capacité, dans X années, avec des puissances de calcul quantiques (qubits), de lire les messages actuels.
+Un ensemble de recommandations d'algorithmes et de méthodes d'échange est donc conseillé, et obligatoire pour une certification en 2027. Soit très prochainement.
 
 Voici le tableau des obligations futures :
 \begin{table}[H]
@@ -126,29 +127,79 @@ CRYSTALS-Kyber) comme algorithme d'échange de clés post-quantique, à
 utiliser en mode hybride avec un algorithme classique tel que
 X25519~\cite{anssi_avis_pqc}.
 
-La bibliothèque utilisée pour cette intégration est~:~\cite{kyber768_details}
+La bibliothèque utilisée pour cette intégration est~:\cite{kyber768_details}
 \begin{verbatim}
 kyber_py.kyber.Kyber768
 \end{verbatim}
 
-\subsection{Les algorithmes autre que chiffrement}
+\subsection{Combinaison retenue}
 
-D'autre algorithmes sont utilisé dans la messagerie. 
-\subsubsection{PIC} 
-Le \textbf{Proof Identitity Check} permet de certifié la personne en face, 
-sans cette élement des alternations et usurpation peuvent être faite dans certains cas.
-Pour ça, on intègre donc PIC, qui est une clé PSK que on envoit via \textbf{hmac} (RFC 2104)
+Comme demandé par l'ANSSI, l'échange de clés hybride combine une primitive
+classique et une post-quantique~\cite{anssi_avis_pqc, anssi_pg083} : j'ai
+choisi X25519 + ML-KEM-768. Comme ça, il suffit qu'un seul des deux résiste
+pour que la session soit sûre — X25519 protège si ML-KEM venait à être cassé
+(voir « Nouvelle problématique »~\cite{cirg2026}), et ML-KEM protège contre
+un ordinateur quantique~\cite{nist_fips203}.
+
+Pour mélanger les deux secrets, je les concatène (32 octets chacun) dans un
+ordre fixé, puis je passe le tout dans HKDF (RFC~5869)~\cite{rfc5869}, comme
+prévu pour les échanges de clés multiples en IKEv2~\cite{rfc9370} :
+\begin{equation}
+  \texttt{ikm} = \texttt{sk\_classic} \,\|\, \texttt{kem\_secret}
+\end{equation}
+\begin{equation}
+  \texttt{sk\_hybride} = \texttt{HKDF}(\texttt{salt} = \texttt{nonce\_i} \,\|\, \texttt{nonce\_r},\;
+                                       \texttt{ikm},\;
+                                       \texttt{info} = \texttt{"IKEv2-Hybrid-AES256-PQ-A2B"})
+\end{equation}
+avec SHA-384 et 32 octets en sortie. Les deux côtés calculent la même valeur,
+puis dérivent des clés par direction (\texttt{a2b} / \texttt{b2a}).
+
+\subsection{Les algorithmes autres que le chiffrement}
+
+D'autres algorithmes sont utilisés dans la messagerie. 
+\subsubsection{PIC}
+\label{subsec:pic}
+Le \textbf{Proof Identity Check} permet de certifier la personne en face,
+sans cet élément, des altérations et des usurpations peuvent être faites dans certains cas.
+Pour ça, on intègre donc PIC, qui est une clé PSK qu'on envoie via \textbf{HMAC} (RFC 2104)
 On charge cette proof dans un ciphertext\_auth vers le client.
 
 \subsubsection{AES et HKDF} 
+\label{subsec:hkdfaes}
 \textbf{AES-GCM} (Advanced Encryption Standard - Galois/Counter Mode) : Algorithme de chiffrement symétrique authentifié (AEAD) qui assure à la fois la confidentialité (chiffrement), l'intégrité et l'authenticité (tag GMAC) des données, avec la possibilité d'authentifier des métadonnées en clair (AAD). Nécessite un nonce unique par message.
+Dans l'application, l'AAD lie chaque ciphertext à son contexte : le type de paquet pendant le handshake, et le numéro de séquence du message ensuite. Un ciphertext capturé et réinjecté dans un autre contexte (autre paquet, autre séquence) échoue au déchiffrement avec une erreur \texttt{InvalidTag}.
 
 \textbf{HKDF} (HMAC-based Extract-and-Expand Key Derivation Function) : Fonction de dérivation de clés (RFC 5869) qui transforme un secret initial en une ou plusieurs clés cryptographiques robustes de taille précise, en deux étapes : Extract (concentre l'entropie avec un sel) et Expand (génère les clés finales selon un contexte donné).
 
-\section{Méthodoligie et pipeline}
+\section{Méthodologie et pipeline}
 
-\subsection{Etablissement de la session}
-L'établissement de la session / handcheck est la première étape pour établir un échange sécurisé.
+\subsection{Établissement de la session}
+L'établissement de la session / handshake est la première étape pour établir un échange sécurisé.
+
+\subsection{Propriétés de sécurité visées}
+
+Avant l'implémentation, chaque exigence du sujet est traduite en une propriété explicite :
+\begin{itemize}
+  \item \textbf{Authentifier les correspondants} : authentification mutuelle des
+        deux pairs. Chacun prouve son identité par PIC (PSK + HMAC-SHA384 sur le
+        transcript complet du handshake, voir section~\ref{subsec:pic}), transmise
+        chiffrée en AES-GCM avec l'AAD \texttt{IKE\_AUTH}. Sans la PSK, un attaquant
+        ne peut pas usurper une identité.
+  \item \textbf{Confidentialité des messages} : chaque message est chiffré en
+        AES-256-GCM avec une clé de session dérivée (HKDF) du secret hybride.
+        Propriété visée : un attaquant passif qui écoute le réseau ne peut pas lire
+        les messages.
+  \item \textbf{Alerter en cas d'interception} : on détecte exactement deux choses —
+        toute modification d'un ciphertext (échec \texttt{InvalidTag} au
+        déchiffrement GCM) et tout rejeu (numéro de séquence $\leq$ dernier numéro
+        reçu, log \texttt{Paquet rejoué détecté}). Dans les deux cas le message est
+        rejeté : il retourne \texttt{None} et n'est jamais affiché. Hypothèse sur
+        l'attaquant : un attaquant réseau actif (capture, modification, rejeu,
+        injection de paquets) mais qui ne connaît ni les clés de session ni la PSK.
+        Un attaquant purement passif n'est pas détectable — c'est la confidentialité
+        du chiffrement qui le couvre.
+\end{itemize}
 
 \subsection{IKE\_SA\_INIT}
 \paragraph{Génération des clés.}
@@ -179,34 +230,229 @@ On aboutit normalement à l'égalité suivante :
 \end{equation}
 
 
-\subsection{IKE\_AUTH}
+\subsection{IKE\_AUTH : établissement de la clé hybride}
 \label{subsec:ike_auth}
 
-L'initiateur génère sa paire de clés Kyber768, puis encapsule le secret
-post-quantique partagé. Ce secret est combiné avec le secret classique
-obtenu par l'échange X25519, puis les informations de contexte du handshake
-(nonces et identifiants des participants) sont intégrées à une dérivation de
-clés par \textbf{HKDF}(~\ref{subsec:ike_auth}).
+L'initiateur génère sa paire de clés \textbf{Kyber768}, puis encapsule le
+secret post-quantique partagé. Ce secret est combiné avec le secret
+classique obtenu par l'échange X25519, puis les informations de contexte
+du handshake (nonces et identifiants des participants) sont intégrées à
+une dérivation de clés par \textbf{HKDF} (voir section~\ref{subsec:hkdfaes}).
+La \textbf{Proof Identity Check} s'opère à ce moment-là
+(voir section~\ref{subsec:pic}).
 
-\subsection{Echanges entre les clients}
-Contenu.
+Par la suite, il y a une seconde étape de validation de l'authentification
+mutuelle. Cette partie est réalisée avec la fonction \texttt{AESGCM}
+appliquée à un grand nombre de données, avec pour AAD l'étiquette
+\texttt{IKE\_AUTH}~: le ciphertext d'authentification est ainsi lié à cette
+phase du handshake et ne peut pas être réinjecté dans un autre contexte.
 
+La dernière étape est l'établissement de la clé hybride :
+\begin{equation}
+  \texttt{sk\_hybride\_initiateur}
+  \;=\;
+  \texttt{sk\_classic} + \texttt{kem\_secret\_initiateur}
+\end{equation}
+(le « + » est ici la concaténation d'octets, comme sur des \texttt{bytes} en Python)
+
+On construit notre dernier paquet de session via HKDF, dans lequel on place :
+\begin{itemize}
+  \item l'algorithme de hachage (ici \texttt{SHA384}) ;
+  \item une longueur réglementaire de 32 octets ;
+  \item le nonce/salt final (\texttt{initiateur\_nonce} + \texttt{receveur\_nonce}) ;
+  \item le nom du paquet (ici \texttt{IKEv2-Hybrid-AES256-PQ-A2B}).
+\end{itemize}
+On dérive ensuite cette fonction avec le \texttt{sk\_hybride} que nous
+venons de construire.
+
+Le fonctionnement ici est un peu plus complexe :
+\begin{quote}
+  Clés orientées par direction (comme \texttt{SK\_ei} / \texttt{SK\_er}
+  d'IKEv2) : Alice et Bob dérivent toutes les deux, mais Alice chiffre
+  avec \texttt{a2b} et déchiffre avec \texttt{b2a}, inversement chez Bob.
+  Cela empêche une réutilisation du couple (clé, nonce) entre les deux
+  sens de la conversation.
+\end{quote}
+
+\subsection{Synthèse du handshake}
+\begin{center}
+\begin{verbatim}
+Initiateur                         Receveur
+    |                                  |
+    |---- X25519_pub + nonce --------->|   IKE_SA_INIT
+    |<--- X25519_pub + nonce ----------|
+    |                                  |
+    | [sk_classic calculé des 2 côtés] |
+    |                                  |
+    |---- Kyber_encaps + PIC --------->|   IKE_AUTH (hybride)
+    |<--- ACK AES-GCM -----------------|
+    |                                  |
+    |   [sk_hybride = sk_classic
+    |    + kem_secret]
+\end{verbatim}
+\end{center}
+
+\subsection{Échanges de messages entre les clients}
+
+Une fois la stack d'établissement de session complète, les pairs peuvent
+échanger des messages applicatifs. C'est la partie la plus simple du
+protocole : toutes les clés sont dérivées, il ne reste qu'à chiffrer,
+authentifier et transmettre.
+
+\paragraph{Chiffrement et protection anti-rejeu.}
+Chaque message est chiffré avec \textbf{AES-256-GCM}. L'\textbf{AAD}
+(\emph{Additional Authenticated Data}) contient le numéro de séquence du
+message (\texttt{app\_msg:\{seq\}}), un compteur maintenu par chaque pair :
+
+\begin{itemize}
+  \item si un ciphertext capturé est réinjecté avec un autre numéro de
+        séquence, le tag d'authentification ne correspond plus et le
+        déchiffrement échoue (\texttt{InvalidTag}) ;
+  \item la cohérence des numéros de séquence est donc garantie
+        cryptographiquement, ce qui bloque les attaques par rejeu.
+\end{itemize}
+
+\paragraph{Construction du paquet.}
+L'émission d'un message suit trois étapes :
+\begin{enumerate}
+  \item construction du paquet contenant le ciphertext, en chiffrant le
+        message avec la fonction \texttt{encrypt} construite
+        précédemment ;
+  \item ajout du nonce en préfixe du paquet (nonce de 12 octets, la
+        longueur standard de GCM) ;
+  \item envoi du paquet au pair.
+\end{enumerate}
+
+Le paquet transmis a donc la forme suivante :
+\begin{center}
+\fbox{\texttt{nonce (12 octets)}} \fbox{\texttt{ciphertext + tag}}
+\end{center}
+\paragraph{Réception.}
+La lecture d'un message suit exactement le chemin inverse : extraction du
+nonce en préfixe, puis déchiffrement avec la fonction correspondante
+créée précédemment. Si l'AAD ou le tag ne correspondent pas, le message
+est rejeté.
+
+Ces étapes sont nombreuses mais quasi instantanées ; nous allons le
+vérifier par des mesures de performance dans la partie suivante.
 \section{Mesures}
+\subsection{Résultats du benchmark}
 
-\section{Problématiques}
-Nouveau article claude
+Python 3.14.6, Windows 11, processeur AMD (Ryzen AI 9 - 365). Il porte sur \textbf{30 sessions}, chacune comportant
+\textbf{30 messages} ; la durée totale d'exécution est de
+\textbf{2,423~s}.
 
+\paragraph{Octets échangés par type de paquet (1 session, les deux sens).}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Type} & \textbf{Nb paquets} & \textbf{Octets} & \textbf{Moyen} \\
+\midrule
+\texttt{IKE\_SA\_INIT\_sent}   & 2 & 402  & 201,0  \\
+\texttt{IKE\_SA\_INIT\_recv}   & 2 & 402  & 201,0  \\
+\texttt{IKE\_INTERMEDIATE\_sent} & 2 & 4718 & 2359,0 \\
+\texttt{IKE\_INTERMEDIATE\_recv} & 2 & 4718 & 2359,0 \\
+\texttt{IKE\_AUTH\_sent}       & 2 & 472  & 236,0  \\
+\texttt{IKE\_AUTH\_recv}       & 2 & 472  & 236,0  \\
+\midrule
+\textbf{Total session}         &   & \textbf{11\,184} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Temps CPU par opération cryptographique (30 sessions).}
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Opération} & \textbf{Appels} & \textbf{Médiane (ms)}
+& \textbf{p95 (ms)} & \textbf{Total (ms)} \\
+\midrule
+\texttt{x25519\_keygen}          & 30   & 0,109  & 0,1186 & 3,1831 \\
+\texttt{x25519\_exchange}        & 60   & 0,0367 & 0,0485 & 2,2739 \\
+\texttt{hkdf\_ike\_key}          & 60   & 0,0412 & 0,0624 & 2,5696 \\
+\texttt{mlkem768\_keygen}        & 30   & 3,3363 & 4,5833 & 106,5865 \\
+\texttt{aesgcm\_encrypt\_kem\_pk} & 30  & 0,0186 & 0,0274 & 0,631 \\
+\texttt{aesgcm\_decrypt\_kem\_pk} & 30  & 0,0195 & 0,0295 & 0,6486 \\
+\texttt{mlkem768\_encaps}        & 30   & 3,9014 & 5,4529 & 123,8682 \\
+\tikz[remember picture, baseline] \node[anchor=base west, inner sep=0pt] (decaps-l) {\texttt{mlkem768\_decaps}}; & 30 & 5,6635 & 6,9528 & \tikz[remember picture, baseline] \node[anchor=base east, inner sep=0pt] (decaps-r) {168,6634}; \\
+\texttt{hmac\_sha384\_proof}     & 60   & 0,0307 & 0,0552 & 1,6627 \\
+\texttt{aesgcm\_encrypt\_auth}   & 60   & 0,0167 & 0,0337 & 1,0394 \\
+\texttt{aesgcm\_decrypt\_auth}   & 60   & 0,0128 & 0,0233 & 0,875 \\
+\texttt{hmac\_sha384\_verify}    & 60   & 0,028  & 0,0456 & 1,7587 \\
+\texttt{hkdf\_session\_keys}     & 30   & 0,0104 & 0,0189 & 0,4051 \\
+\texttt{aesgcm\_encrypt\_msg}     & 1800 & 0,003  & 0,0107 & 7,266 \\
+\texttt{aesgcm\_decrypt\_msg}     & 1800 & 0,0046 & 0,0179 & 14,7077 \\
+\bottomrule
+\end{tabular}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[orange, line width=1.5pt, rounded corners=2pt]
+    ([shift={(-6pt,4.5pt)}]decaps-l.north west) rectangle
+    ([shift={(6pt,-2pt)}]decaps-r.south east);
+\end{tikzpicture}
+\end{center}
+
+Les codes des tests sont mis dans le dossier \texttt{dev} (\texttt{\_test\_handshake\_network}, \texttt{\_benchmark}).
+
+\subsection{Interprétation du benchmark}
+
+C'est \texttt{mlkem768\_decaps} qui consomme le plus (168,7~ms au total), et les trois
+opérations ML-KEM-768 représentent à elles seules plus de 90~\% du temps CPU (~399~ms
+sur ~436~ms) pour seulement 90 appels sur 2100 : la couche post-quantique est le poste
+de dépense principal.
+
+À l'inverse, la crypto symétrique/classique (X25519, AES-GCM, HMAC, HKDF) est quasiment
+gratuite à l'appel.
+
+Côté réseau, les paquets \texttt{IKE\_INTERMEDIATE} dominent (4718~octets chacun, ~84~\%
+des 11\,184~octets de la session) car ils transportent les grosses clés publiques ML-KEM.
+
+\subsection{Octets par message et comparaison avec une version classique}
+
+\paragraph{Octets par message.} Le banc envoie des messages de 100 octets. Côté
+crypto, un message coûte \textbf{128 octets} : 12 (nonce GCM) + 116 (ciphertext =
+100 + 16 de tag GCM). Sur le réseau, le paquet JSON fait \textbf{~316 octets}.
+
+\paragraph{Version classique (X25519 seul, sans ML-KEM).} Estimée à partir du
+même banc, en retirant les paquets et opérations ML-KEM :
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Grandeur} & \textbf{Hybride} & \textbf{Classique} \\
+\midrule
+Octets par établissement de session & 11\,184 & 874 \\
+Temps CPU total (30 sessions) & ~436~ms & ~37~ms \\
+Temps CPU par message (AES-GCM, médiane) & 0,003~ms & identique \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Le handshake classique n'échange que \texttt{IKE\_SA\_INIT} (402 octets) et
+\texttt{IKE\_AUTH} (472 octets) : l'hybride coûte ~12,8 fois plus d'octets et
+~12 fois plus de CPU, à cause de \texttt{IKE\_INTERMEDIATE} et des trois
+opérations ML-KEM-768 seules. Le chiffrement des messages, lui, coûte pareil
+dans les deux versions. L'énergie n'a pas été mesurée (pas de banc de mesure
+disponible).
+\section{Nouvelle problématique}
+Le 30 novembre 2026, des modèles non publiés d'Anthropic ont permis de découvrir des faiblesses théoriques dans des algorithmes post-quantiques, c'est-à-dire des algorithmes conçus pour résister aux futurs ordinateurs quantiques \cite{cirg2026}.
+
+L'un des deux algorithmes concernés est \textbf{ML-KEM}, que j'utilise dans ma messagerie. La faiblesse provient d'une méthode de résolution du problème mathématique sous-jacent (Module-LWE) qui ne s'appliquerait que sur de très grandes clés, bien supérieures à celles déployées en pratique.
+
+Pour remettre en perspective cette information, il faudrait une puissance de calcul énorme, estimée à plusieurs milliards de qubits logiques \cite{cloudflare2026}, ce qui dépasse largement les machines actuelles, qui comptent de l'ordre de quelques milliers de qubits physiques.
+
+La solution consiste à continuer la migration rapide vers les algorithmes de chiffrement post-quantiques, ainsi qu'à mener de potentielles recherches sur de nouveaux algorithmes plus complexes que les existants \cite{cirg2026}.
 
 \section*{Conclusion}
 
-+ pdf, image, groupe
-+ hors réseau = nouvelle problématique
-+ code en lui même potentiellement faiible
+J'ai mené ce projet entièrement seul, avec à certains moments l'aide de l'IA (voir les détails en introduction).
+J'avais pour idée d'intégrer l'envoi de PDF, mais la solution n'étant pas stable, je ne l'ai pas mise en production.
 
+Un fichier README est disponible, il permet l'exécution de toutes les parties (dev, docker, local).
+
+Si l'objectif est de mettre en production ce type d'application, le code n'est pas assez robuste : l'intégration des sauvegardes d'historique est retirée et certaines clés sont stockées en clair pour permettre un fonctionnement simple (PSK).
 
 \addcontentsline{toc}{section}{Conclusion}
 
-\bibliographystyle{plain}
+\bibliographystyle{unsrt}
 \bibliography{references}
 
 \end{document}
