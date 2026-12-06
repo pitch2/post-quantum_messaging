@@ -1,5 +1,6 @@
 \babel@toc {french}{}\relax 
 \contentsline {section}{Introduction}{3}{section*.2}%
+\contentsline {subsection}{Problématique et périmètre}{3}{section*.3}%
 \contentsline {section}{\numberline {1}État de l'art}{3}{section.1}%
 \contentsline {subsection}{\numberline {1.1}Algorithme classique}{4}{subsection.1.1}%
 \contentsline {subsection}{\numberline {1.2}Algorithme post-quantique}{5}{subsection.1.2}%
@@ -9,26 +10,26 @@
 \contentsline {subsubsection}{\numberline {1.4.2}AES et HKDF}{6}{subsubsection.1.4.2}%
 \contentsline {section}{\numberline {2}Méthodologie et pipeline}{6}{section.2}%
 \contentsline {subsection}{\numberline {2.1}Établissement de la session}{6}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}Propriétés de sécurité visées}{6}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.2}Propriétés de sécurité visées}{7}{subsection.2.2}%
 \contentsline {subsection}{\numberline {2.3}IKE\_SA\_INIT}{7}{subsection.2.3}%
-\contentsline {paragraph}{Génération des clés.}{7}{section*.3}%
-\contentsline {paragraph}{Nonce.}{7}{section*.4}%
-\contentsline {paragraph}{Étape 1 : initiateur $\rightarrow $ receveur.}{7}{section*.5}%
-\contentsline {paragraph}{Étape 2 : receveur $\rightarrow $ initiateur.}{7}{section*.6}%
-\contentsline {paragraph}{Résultat :}{7}{section*.7}%
+\contentsline {paragraph}{Génération des clés.}{7}{section*.4}%
+\contentsline {paragraph}{Nonce.}{7}{section*.5}%
+\contentsline {paragraph}{Étape 1 : initiateur $\rightarrow $ receveur.}{7}{section*.6}%
+\contentsline {paragraph}{Étape 2 : receveur $\rightarrow $ initiateur.}{8}{section*.7}%
+\contentsline {paragraph}{Résultat :}{8}{section*.8}%
 \contentsline {subsection}{\numberline {2.4}IKE\_AUTH : établissement de la clé hybride}{8}{subsection.2.4}%
-\contentsline {subsection}{\numberline {2.5}Synthèse du handshake}{8}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.5}Synthèse du handshake}{9}{subsection.2.5}%
 \contentsline {subsection}{\numberline {2.6}Échanges de messages entre les clients}{9}{subsection.2.6}%
-\contentsline {paragraph}{Chiffrement et protection anti-rejeu.}{9}{section*.8}%
-\contentsline {paragraph}{Construction du paquet.}{9}{section*.9}%
-\contentsline {paragraph}{Réception.}{9}{section*.10}%
+\contentsline {paragraph}{Chiffrement et protection anti-rejeu.}{9}{section*.9}%
+\contentsline {paragraph}{Construction du paquet.}{9}{section*.10}%
+\contentsline {paragraph}{Réception.}{10}{section*.11}%
 \contentsline {section}{\numberline {3}Mesures}{10}{section.3}%
 \contentsline {subsection}{\numberline {3.1}Résultats du benchmark}{10}{subsection.3.1}%
-\contentsline {paragraph}{Octets échangés par type de paquet (1 session, les deux sens).}{10}{section*.11}%
-\contentsline {paragraph}{Temps CPU par opération cryptographique (30 sessions).}{10}{section*.12}%
+\contentsline {paragraph}{Octets échangés par type de paquet (1 session, les deux sens).}{10}{section*.12}%
+\contentsline {paragraph}{Temps CPU par opération cryptographique (30 sessions).}{10}{section*.13}%
 \contentsline {subsection}{\numberline {3.2}Interprétation du benchmark}{11}{subsection.3.2}%
 \contentsline {subsection}{\numberline {3.3}Octets par message et comparaison avec une version classique}{11}{subsection.3.3}%
-\contentsline {paragraph}{Octets par message.}{11}{section*.13}%
-\contentsline {paragraph}{Version classique (X25519 seul, sans ML-KEM).}{11}{section*.14}%
-\contentsline {section}{\numberline {4}Nouvelle problématique}{11}{section.4}%
-\contentsline {section}{Conclusion}{12}{section*.15}%
+\contentsline {paragraph}{Octets par message.}{11}{section*.14}%
+\contentsline {paragraph}{Version classique (X25519 seul, sans ML-KEM).}{12}{section*.15}%
+\contentsline {section}{\numberline {4}Nouvelle problématique}{12}{section.4}%
+\contentsline {section}{Conclusion}{13}{section*.16}%

@@ -1,10 +1,9 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.14)  6 DEC 2026 11:25
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.14)  6 DEC 2026 12:14
 entering extended mode
  restricted \write18 enabled.
- file:line:error style messages enabled.
  %&-line parsing enabled.
-**c:/Users/adrie/Documents/Projets/Ecole/messagerie-chiffree/docs/latex/rendu.tex
-(c:/Users/adrie/Documents/Projets/Ecole/messagerie-chiffree/docs/latex/rendu.tex
+**rendu.tex
+(./rendu.tex
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-09-09>
 (c:/tools/TinyTeX/texmf-dist/tex/latex/base/article.cls
@@ -524,93 +523,94 @@ Package babel Info: Main language set to 'french'.
  [1
 
 {c:/tools/TinyTeX/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{c:/tools/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}] (./rendu.toc
-LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 4.
+LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 3.
  (c:/tools/TinyTeX/texmf-dist/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OML+lmm on input line 4.
+LaTeX Font Info:    Trying to load font information for OML+lmm on input line 3.
  (c:/tools/TinyTeX/texmf-dist/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 4.
+LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 3.
  (c:/tools/TinyTeX/texmf-dist/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 4.
+LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 3.
  (c:/tools/TinyTeX/texmf-dist/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <12> on input line 4.
+(Font)              <12> on input line 3.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 4.
+(Font)              <8> on input line 3.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 4.
+(Font)              <6> on input line 3.
 )
 \tf@toc=\write5
 \openout5 = `rendu.toc'.
 
  [2]
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 72.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 72.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 72.
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 72.
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 66.
  (c:/tools/TinyTeX/texmf-dist/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-) [3] [4]
-Overfull \hbox (107.46776pt too wide) detected at line 154
+) [3]
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10> on input line 91.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <7> on input line 91.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line 91.
+ [4]
+Overfull \hbox (107.46776pt too wide) detected at line 173
 [][] \OT1/lmr/m/n/12 = []([] = [] \OMS/lmsy/m/n/12 k []\OML/lmm/m/it/12 ;  [];  [] \OT1/lmr/m/n/12 = [])[]
  []
 
-[5{c:/tools/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{c:/tools/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}{c:/tools/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}] [6]
-Overfull \hbox (223.04456pt too wide) detected at line 230
+[5{c:/tools/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{c:/tools/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}] [6{c:/tools/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}] [7]
+Overfull \hbox (223.04456pt too wide) detected at line 256
 [][]  \OT1/lmr/m/n/12 =  []  =  [][]
  []
 
-[7] [8] [9]
-Overfull \hbox (37.21901pt too wide) in paragraph at lines 365--392
+[8] [9]
+Overfull \hbox (37.21901pt too wide) in paragraph at lines 391--418
  [] 
  []
 
-
-Overfull \hbox (12.89021pt too wide) in paragraph at lines 394--395
+[10]
+Overfull \hbox (12.89021pt too wide) in paragraph at lines 420--421
 []\T1/lmr/m/n/12 Les codes des tests sont mis dans le dos-sier \T1/lmtt/m/n/12 dev \T1/lmr/m/n/12 (\T1/lmtt/m/n/12 _test_handshake_network\T1/lmr/m/n/12 ,
  []
 
-[10]
-Overfull \hbox (14.31372pt too wide) in paragraph at lines 429--435
+[11]
+Overfull \hbox (14.31372pt too wide) in paragraph at lines 455--461
 []\T1/lmr/m/n/12 Le hand-shake clas-sique n'échange que \T1/lmtt/m/n/12 IKE_SA_INIT \T1/lmr/m/n/12 (402 oc-tets) et \T1/lmtt/m/n/12 IKE_AUTH
  []
 
-[11] (./rendu.bbl [12]
+[12] (./rendu.bbl
 Underfull \hbox (badness 1057) in paragraph at lines 49--53
 \T1/lmtt/m/n/12 cloudflare . com / post-[]quantum-[]cryptography-[]is-[]still-[]safe/$[]\T1/lmr/m/n/12 , De-
  []
 
-) [13] (./rendu.aux)
+[13]) [14] (./rendu.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-09-09>
  ***********
 Package rerunfilecheck Info: File `rendu.out' has not changed.
-(rerunfilecheck)             Checksum: 75B15DB9E12590DD386FEE40E8881C81;3760.
+(rerunfilecheck)             Checksum: A3C80E9FC01FB488C121BF30A97554FC;3960.
  ) 
 Here is how much of TeX's memory you used:
- 22048 strings out of 468979
- 418731 string characters out of 5455816
- 808864 words of memory out of 5000000
- 50752 multiletter control sequences out of 15000+600000
+ 22052 strings out of 468979
+ 418576 string characters out of 5455816
+ 806867 words of memory out of 5000000
+ 50755 multiletter control sequences out of 15000+600000
  690520 words of font info for 75 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 102i,12n,107p,497b,694s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 102i,12n,107p,427b,694s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmbx12.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmmi12.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr10.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr12.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr17.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr7.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr8.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmri10.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmri12.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmsy10.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmtt10.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmtt12.pfb>
-Output written on rendu.pdf (13 pages, 301860 bytes).
+Output written on rendu.pdf (14 pages, 304277 bytes).
 PDF statistics:
- 325 PDF objects out of 1000 (max. 8388607)
- 281 compressed objects within 3 object streams
- 65 named destinations out of 1000 (max. 500000)
- 181 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 335 PDF objects out of 1000 (max. 8388607)
+ 290 compressed objects within 3 object streams
+ 67 named destinations out of 1000 (max. 500000)
+ 189 words of extra memory for PDF output out of 10000 (max. 10000000)
 

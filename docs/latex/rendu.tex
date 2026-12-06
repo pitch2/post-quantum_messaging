@@ -46,6 +46,25 @@ Mode de raisonnement : Medium
 \\
 Uniquement en mode ASK (aucune validation, exécution et modification du code en direct)
 
+\subsection*{Problématique et périmètre}
+\addcontentsline{toc}{subsection}{Problématique et périmètre}
+
+\textbf{Problématique.} Peut-on déployer dès maintenant une messagerie chiffrée
+résistante à un adversaire équipé d'un ordinateur quantique, sans attendre les
+échéances de 2030--2035, et à quel coût en octets et en temps de calcul ? On
+cherche à établir qu'un échange de clés hybride X25519 + ML-KEM-768 (conforme à
+la position de l'ANSSI) sécurise une conversation P2P avec des propriétés
+explicites (authentification mutuelle, confidentialité, détection des
+interceptions), puis à mesurer ce que cette hybridation coûte par rapport à une
+version classique du même protocole.
+
+\textbf{Périmètre.} L'étude se limite à un environnement de test fermé : deux
+pairs sur une même machine ou un même réseau Docker, sans NAT ni découverte de
+pairs. Sont exclus du périmètre : la persistance sécurisée de l'historique, les
+groupes de discussion, l'envoi de fichiers (PDF testé mais non retenu car
+instable), et toute mise en production — la PSK est par exemple stockée en clair
+dans \texttt{src/data/key.json} pour simplifier la démo. Le code vise une
+démonstration de faisabilité, pas une certification.
 
 \section{État de l'art}
 
@@ -179,7 +198,14 @@ L'établissement de la session / handshake est la première étape pour établir
 
 \subsection{Propriétés de sécurité visées}
 
-Avant l'implémentation, chaque exigence du sujet est traduite en une propriété explicite :
+Avant l'implémentation, chaque exigence du sujet est traduite en une propriété explicite.
+Sauf mention contraire, le **modèle d'attaquant retenu dans tout ce document** est
+un attaquant réseau actif de type Dolev-Yao : il peut lire, capturer, modifier,
+rejouer et injecter des paquets, mais il ne connaît ni les clés de session ni la
+PSK. Toutes les affirmations de sécurité ci-dessous (et dans la suite du rapport)
+sont formulées dans ce modèle.
+
+Chaque exigence du sujet est traduite en une propriété explicite :
 \begin{itemize}
   \item \textbf{Authentifier les correspondants} : authentification mutuelle des
         deux pairs. Chacun prouve son identité par PIC (PSK + HMAC-SHA384 sur le
@@ -450,6 +476,7 @@ Un fichier README est disponible, il permet l'exécution de toutes les parties (
 
 Si l'objectif est de mettre en production ce type d'application, le code n'est pas assez robuste : l'intégration des sauvegardes d'historique est retirée et certaines clés sont stockées en clair pour permettre un fonctionnement simple (PSK).
 
+La limite est également dans les historiques (chargement et stockage sécurisé), groupes de discutions...
 \addcontentsline{toc}{section}{Conclusion}
 
 \bibliographystyle{unsrt}
