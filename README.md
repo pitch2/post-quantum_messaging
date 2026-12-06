@@ -1,8 +1,8 @@
 # Messagerie chiffrée
 
-Board :
-
 Messagerie P2P chiffrée avec échange de clés hybride **X25519 + ML-KEM-768** (Kyber768), authentification mutuelle par PSK (PIC), chiffrement des messages en **AES-256-GCM**.
+
+3 vidéos de démo sont disponibles (docs > vidéos)
 
 ## Prérequis
 
