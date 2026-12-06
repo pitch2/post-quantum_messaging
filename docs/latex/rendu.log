@@ -1,9 +1,10 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.14)  6 DEC 2026 12:14
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.14)  6 DEC 2026 12:17
 entering extended mode
  restricted \write18 enabled.
+ file:line:error style messages enabled.
  %&-line parsing enabled.
-**rendu.tex
-(./rendu.tex
+**c:/Users/adrie/Documents/Projets/Ecole/messagerie-chiffree/docs/latex/rendu.tex
+(c:/Users/adrie/Documents/Projets/Ecole/messagerie-chiffree/docs/latex/rendu.tex
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-09-09>
 (c:/tools/TinyTeX/texmf-dist/tex/latex/base/article.cls
@@ -599,13 +600,13 @@ Package rerunfilecheck Info: File `rendu.out' has not changed.
 (rerunfilecheck)             Checksum: A3C80E9FC01FB488C121BF30A97554FC;3960.
  ) 
 Here is how much of TeX's memory you used:
- 22052 strings out of 468979
- 418576 string characters out of 5455816
+ 22053 strings out of 468979
+ 418784 string characters out of 5455816
  806867 words of memory out of 5000000
  50755 multiletter control sequences out of 15000+600000
  690520 words of font info for 75 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 102i,12n,107p,427b,694s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 102i,12n,107p,497b,694s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmbx12.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmmi12.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr10.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr12.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr17.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr7.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr8.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmri10.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmri12.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmsy10.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmtt10.pfb><c:/tools/TinyTeX/texmf-dist/fonts/type1/public/lm/lmtt12.pfb>
 Output written on rendu.pdf (14 pages, 304277 bytes).
 PDF statistics:
